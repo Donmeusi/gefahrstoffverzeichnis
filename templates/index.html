@@ -70,6 +70,19 @@
         </a>
         {% endif %}
         {% if current_user.can_write %}
+        {# Die Schnell-Inventur hängt am Standort. Sie stand bisher nur hinter
+           der Stoffzahl in der Standortverwaltung und in der Fristenliste und
+           war dort kaum zu finden; hier führt sie direkt vom angezeigten
+           Standort hinein (und mit zurueck=standort wieder heraus).
+           Bewusst kein Eintrag in der Navigationsleiste: die ist laut
+           base.html an der Breitengrenze. #}
+        {% if aktiver_unterbereich %}
+        <a href="{{ url_for('location_inventur', id=aktiver_unterbereich.id, zurueck='standort') }}"
+           class="btn btn-outline btn-sm"
+           title="Schnell-Inventur für {{ aktiver_unterbereich.get_full_path() }} starten">
+            <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> Inventur
+        </a>
+        {% endif %}
         <a href="{{ url_for('import_seite') }}" class="btn btn-outline btn-sm">
             <i class="fa-solid fa-file-import" aria-hidden="true"></i> Import
         </a>

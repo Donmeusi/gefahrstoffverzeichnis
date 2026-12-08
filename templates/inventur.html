@@ -10,7 +10,9 @@
             Standort: <strong>{{ unterbereich.get_full_path() }}</strong>
         </p>
     </div>
-    <a href="{{ url_for('locations') }}" class="btn btn-outline">
+    {# Zurück führt dorthin, wo die Inventur geöffnet wurde: in die
+       Standortansicht (zurueck=standort) oder in die Standortverwaltung. #}
+    <a href="{{ zurueck_url }}" class="btn btn-outline">
         <i class="fa-solid fa-arrow-left"></i> Zurück
     </a>
 </div>
@@ -33,7 +35,9 @@
     </div>
 </div>
 
-<form method="POST" action="{{ url_for('location_inventur', id=unterbereich.id) }}" id="inventur_form">
+{# zurueck wandert in die Adresse: der POST soll genauso zurückführen wie
+   der Aufruf, aus dem er kommt. #}
+<form method="POST" action="{{ url_for('location_inventur', id=unterbereich.id, zurueck=zurueck) }}" id="inventur_form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
 
     {% if stoffe %}
@@ -112,7 +116,7 @@
            Zeile nicht und schoben die Seite 5 px über den Rand (bei 320 px).
            Die äußere Leiste hat bereits flex-wrap, diese innere nicht. #}
         <div class="inventur-actions-buttons">
-            <a href="{{ url_for('locations') }}" class="btn btn-outline">Abbrechen</a>
+            <a href="{{ zurueck_url }}" class="btn btn-outline">Abbrechen</a>
             <button type="submit" class="btn btn-primary">
                 <i class="fa-solid fa-check"></i> Inventur abschließen
             </button>

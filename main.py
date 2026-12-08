@@ -2279,13 +2279,24 @@ def location_inventur(id):
         return redirect(url_for('index'))
 
     unterbereich = Unterbereich.query.get_or_404(id)
-    
+
     # Permission check
     if not current_user.is_admin \
             and not can_manage_bereich(unterbereich.bereich) \
             and unterbereich.bereich not in current_user.assigned_bereiche.all():
         flash('Kein Zugriff auf diesen Standort.', 'error')
         return redirect(url_for('index'))
+
+    # Wohin nach dem Speichern und mit dem "Zurueck"-Knopf? Standard bleibt die
+    # Standortverwaltung (Weg ueber die Stoffzahl). Die Standortansicht schickt
+    # "zurueck=standort" mit und landet wieder in der Uebersicht. Beide Ziele
+    # werden hier aus dem geprueften Unterbereich gebaut - eine Adresse aus dem
+    # Request waere ein offener Weiterleitungspunkt.
+    zurueck = request.args.get('zurueck', 'locations')
+    if zurueck not in ('locations', 'standort'):
+        zurueck = 'locations'
+    zurueck_url = (url_for('standort', unterbereich_id=unterbereich.id)
+                   if zurueck == 'standort' else url_for('locations'))
 
     # Ueber get_gefahrstoff_query(), damit nicht freigegebene Stoffe (CMR)
     # auch in der Inventur unsichtbar bleiben. Die Bereichszugehoerigkeit ist
@@ -2320,9 +2331,11 @@ def location_inventur(id):
                         f'Schnell-Inventur für "{unterbereich.get_full_path()}" abgeschlossen ({count_checked} von {len(stoff_list)} Stoffen geprüft)')
         
         flash(f'Inventur für "{unterbereich.name}" erfolgreich gespeichert ({count_checked} von {len(stoff_list)} Stoffen geprüft).', 'success')
-        return redirect(url_for('locations'))
+        return redirect(zurueck_url)
 
-    return render_template('inventur.html', unterbereich=unterbereich, stoffe=stoff_list)
+    return render_template('inventur.html', unterbereich=unterbereich,
+                           stoffe=stoff_list, zurueck=zurueck,
+                           zurueck_url=zurueck_url)
 
 
 @app.route('/location/delete_bereich/<int:id>', methods=['POST'])

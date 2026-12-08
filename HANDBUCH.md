@@ -129,6 +129,9 @@ führen zwei Knöpfe weiter: **Stoff suchen** und **Verzeichnis drucken**.
   Tabellenansicht lassen sich über **Spalten** einzelne Spalten ausblenden; der
   Name bleibt immer sichtbar.
 * **Export:** Die Ansicht des Standorts als Excel-Tabelle oder PDF.
+* **Inventur:** Der Knopf **Inventur** in der Kopfzeile öffnet die
+  Schnell-Inventur des angezeigten Standorts (Abschnitt 5.4). Nach dem
+  Speichern und über **Zurück** geht es wieder in diese Ansicht.
 
 ### 3.4 Suche über alle Standorte
 
@@ -309,6 +312,11 @@ Piktogrammen, Mengen, Lagerklassen, Notfallhinweisen und QR-Code.
 Die Inventur ist für die Bedienung am Telefon gedacht: große Kästchen zum
 Abhaken, Mengen direkt korrigierbar. Wer die Inventur durchführt, wird mit Datum
 am Stoff vermerkt — und die Inventurfrist beginnt von vorn (Abschnitt 8).
+
+Es gibt zwei Wege hinein: den Knopf **Inventur** in der Kopfzeile der
+Standortansicht (Abschnitt 3.3) und die Stoffzahl eines Unterbereichs in der
+Standortverwaltung. Beide öffnen die Inventur genau dieses Unterbereichs; die
+Standortansicht führt danach auch wieder dorthin zurück.
 
 ### 5.5 Einen Standort löschen — was dabei passiert
 

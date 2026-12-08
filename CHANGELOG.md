@@ -2,6 +2,29 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+### v3.50 – Inventur aus der Gefahrstoff-Übersicht erreichbar (Dezember 2026, APP_VERSION 2.6.6)
+
+* **Neu: Der Knopf _Inventur_ in der Standortansicht.** Die Schnell-Inventur hing
+  bisher nur an der Stoffzahl in der Standortverwaltung und an der Fristenliste;
+  im Alltag war sie dort kaum zu finden. In der Kopfzeile der
+  Gefahrstoff-Übersicht steht jetzt neben Import und _Neuer Gefahrstoff_ ein
+  eigener Knopf für den angezeigten Standort.
+* **Der Rückweg führt dorthin, wo man herkam.** Die Route nimmt dafür
+  `?zurueck=standort` an; „Zurück", „Abbrechen" und das Speichern landen wieder
+  in der Standortansicht. Ohne die Angabe bleibt der bisherige Weg in die
+  Standortverwaltung — der Einstieg über die Stoffzahl ändert sich nicht.
+* **Keine offene Weiterleitung:** Beide Ziele werden serverseitig aus dem
+  geprüften Unterbereich gebaut. Ein unbekannter Wert im Request fällt auf die
+  Standortverwaltung zurück.
+* **Nur für schreibberechtigte Rollen.** Leser sehen den Knopf nicht, statt in
+  die Fehlermeldung der Inventurroute zu laufen.
+* Kein Eintrag in der Navigationsleiste: die ist laut `base.html` an der
+  Breitengrenze. Kein Eingriff in `style.css` oder Skripte, daher bleibt
+  APP_VERSION unverändert.
+* **423 Tests grün**, davon 6 neu: zwei in `test_standort_ansicht.py`
+  (Knopf vorhanden bzw. für Leser unsichtbar) und vier in `test_inventur.py`
+  für den Rückweg in beide Richtungen und den Umgang mit fremden Zielen.
+
 ### v3.49 – DOM-XSS-Prüfung der Skripte (November 2026, APP_VERSION 2.6.6)
 
 * **Geprüft:** `static/autofill.js`, `hp_modal.js`, `mengenschwellen_vorschau.js`,
