@@ -1,0 +1,336 @@
+{% extends 'base.html' %}
+{% block title %}Zusammenlagerung (TRGS 510) – Gefahrstoff-App{% endblock %}
+
+{% block content %}
+<div class="content-header">
+    <h1>
+        <div class="page-icon page-icon-warning">
+            <i class="fa-solid fa-layer-group"></i>
+        </div>
+        Zusammenlagerung (TRGS 510)
+    </h1>
+</div>
+
+{# Mengenschwellen und Zusammenlagerung prüfen dieselbe Ebene: den
+   Lagerabschnitt. Deshalb eine gemeinsame Registerzeile statt eines
+   zusätzlichen Navigationspunkts (die Leiste ist an der Breitengrenze). #}
+<nav class="page-tabs" aria-label="TRGS 510">
+    <a href="{{ url_for('mengenschwellen_seite') }}">Mengenschwellen</a>
+    <a href="{{ url_for('zusammenlagerung_seite') }}" aria-current="page">Zusammenlagerung</a>
+</nav>
+
+<div class="content-card mb-4">
+    <div class="text-sm text-muted">
+        <i class="fa-solid fa-circle-info icon-leading"></i>
+        Geprüft werden die <strong>Lagerklassen</strong> der Stoffe, die Ihr
+        Konto im selben <strong>Lagerabschnitt</strong> (Unterbereich des
+        Standorts) sehen darf, nach
+        Tabelle 12 der TRGS 510. Ein <strong>+</strong> bedeutet erlaubt,
+        <strong>−</strong> Separatlagerung in einem anderen Lagerabschnitt mit
+        mindestens 90 min Feuerwiderstand, eine <strong>Zahl</strong>
+        eingeschränkt erlaubt mit der jeweiligen Erläuterung. Die Matrix
+        bewertet das Klassenpaar, nicht die Verträglichkeit jedes konkreten
+        Produktpaars; Sicherheitsdatenblatt und Gefährdungsbeurteilung bleiben
+        maßgeblich. Geprüft wird der gewählte Lagerabschnitt selbst – Stoffe in
+        Unter-Standorten zählen nicht mit, einen Schrank bitte separat wählen.
+    </div>
+</div>
+
+<form method="get" action="{{ url_for('zusammenlagerung_seite') }}" class="content-card mb-4">
+    <label for="unterbereich_id">Lagerabschnitt wählen</label>
+    <div class="inline-row">
+        <select id="unterbereich_id" name="unterbereich_id" class="search-bar filter-select">
+            <option value="">– bitte wählen –</option>
+            {% for gruppe in standort_gruppen %}
+            <optgroup label="{{ gruppe.bereich.name }}">
+                {% for standort in gruppe.standorte %}
+                <option value="{{ standort.id }}" {% if gewaehlt == standort.id %}selected{% endif %}>{{ standort.get_full_path() }}</option>
+                {% endfor %}
+            </optgroup>
+            {% else %}
+            <option value="" disabled>Keine Standorte sichtbar</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-check" aria-hidden="true"></i> Prüfen
+        </button>
+    </div>
+</form>
+
+{% if unterbereich %}
+<div class="page-header">
+    <div>
+        <h2>
+            <i class="fa-solid fa-map-marker-alt h1-icon" aria-hidden="true"></i>
+            {{ unterbereich.get_full_path() }}
+        </h2>
+        <p class="text-muted subline">
+            <a href="{{ url_for('standort', unterbereich_id=unterbereich.id) }}">Standort öffnen</a>
+            · {{ stoffe|length }} {{ 'Stoff' if stoffe|length == 1 else 'Stoffe' }} im Lagerabschnitt
+        </p>
+    </div>
+</div>
+
+<div class="tile-row">
+    <div class="content-card cell-tile">
+        <div class="inline-row">
+            <i class="fa-solid fa-ban text-danger"></i>
+            <span class="tile-value">{{ zaehler.separat }}</span>
+            <span class="text-muted text-sm">Separatlagerung</span>
+        </div>
+    </div>
+    <div class="content-card cell-tile">
+        <div class="inline-row">
+            <i class="fa-solid fa-triangle-exclamation text-accent"></i>
+            <span class="tile-value">{{ zaehler.auflagen }}</span>
+            <span class="text-muted text-sm">nur mit Auflagen</span>
+        </div>
+    </div>
+    <div class="content-card cell-tile">
+        <div class="inline-row">
+            <i class="fa-solid fa-circle-check text-success"></i>
+            <span class="tile-value">{{ zaehler.zulaessig }}</span>
+            <span class="text-muted text-sm">zulässige Kombinationen</span>
+        </div>
+    </div>
+    <div class="content-card cell-tile">
+        <div class="inline-row">
+            <i class="fa-solid fa-circle-question text-muted"></i>
+            <span class="tile-value">{{ nicht_pruefbar }}</span>
+            <span class="text-muted text-sm">nicht prüfbar</span>
+        </div>
+    </div>
+</div>
+
+{% if stoffe %}
+<div class="content-card mb-4">
+    <div class="text-sm text-muted">
+        <i class="fa-solid fa-calculator icon-leading"></i>
+        Gesamtmenge: <strong>{{ gesamt_kg|round(1) }} kg</strong>
+        {%- if ohne_menge %} · {{ ohne_menge }} Stoff(e) ohne rechenbare Menge{% endif %}.
+        {% if gesamt_kg < 200 %}
+        Unter 200 kg greifen die Maßnahmen des Abschnitts 13 grundsätzlich nicht
+        (TRGS 510 Nr. 13.1 Abs. 2), außer bei Sondervorschriften.
+        {% else %}
+        Ab 200 kg gilt Abschnitt 13. Abweichungen sind bis 400 kg gesamt und
+        200 kg je Lagerklasse möglich (Nr. 13.4).
+        {% endif %}
+        Liter werden wie Kilogramm gerechnet; die Zahl ist eine Näherung.
+    </div>
+</div>
+{% endif %}
+
+{% if ohne_lagerklasse or unklare_lagerklasse %}
+{# Der gefährlichste Fall wäre ein stilles "alles in Ordnung": Stoffe ohne
+   eindeutige Lagerklasse gehen in keine Paarprüfung ein und werden deshalb
+   hier ausdrücklich genannt. #}
+<div class="alert alert-warning alert--stack mb-4">
+    <h4><i class="fa-solid fa-circle-question"></i> Nicht geprüft</h4>
+    <ul>
+        {% if unklare_lagerklasse %}
+        <li>Unvollständige Lagerklasse:
+            {% for u in unklare_lagerklasse %}{{ u.name }} („{{ u.lagerklasse }}“){% if not loop.last %}, {% endif %}{% endfor %}
+        </li>
+        {% endif %}
+        {% if ohne_lagerklasse %}
+        <li>Ohne Lagerklasse: {{ ohne_lagerklasse|join(', ') }}</li>
+        {% endif %}
+    </ul>
+    <p class="text-sm">
+        Bitte die Lagerklasse im Stoff ergänzen. Eine Angabe wie „8“ ist nicht
+        eindeutig – richtig ist „8A“ oder „8B“.
+    </p>
+</div>
+{% endif %}
+
+{% if stoffe and relevant %}
+<div class="content-card">
+    <div class="table-responsive">
+        <table class="data-table" id="befundTable">
+            <caption class="sr-only">Zusammenlagerungsbefunde für {{ unterbereich.get_full_path() }}</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Lagerklassen</th>
+                    <th scope="col">Ergebnis</th>
+                    <th scope="col">Betroffene Stoffe</th>
+                    <th scope="col" class="d-none-mobile">Erläuterung</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in relevant %}
+                <tr>
+                    <td class="nowrap font-mono">{{ e.klasse_a }} × {{ e.klasse_b }}</td>
+                    <td>
+                        {% if e.status == 'separat' %}
+                        <span class="badge badge-danger">Separatlagerung</span>
+                        {% else %}
+                        <a class="badge badge-warning" href="#erlaeuterung-{{ e.erlaeuterung }}">Auflagen Nr. {{ e.erlaeuterung }}</a>
+                        {% endif %}
+                    </td>
+                    <td class="text-sm">{{ e.stoffnamen|join(', ') }}</td>
+                    <td class="text-sm d-none-mobile">
+                        {% if e.status == 'separat' %}
+                        Anderer Lagerabschnitt, mindestens 90 min Feuerwiderstand.
+                        {% else %}
+                        {{ erlaeuterung_titel[e.erlaeuterung] }}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if zaehler.zulaessig %}
+    <p class="text-xs text-light mt-2">
+        {{ zaehler.zulaessig }} weitere Lagerklassenkombination(en) ohne
+        Einschränkung sind hier nicht aufgeführt; die Matrix unten zeigt sie.
+    </p>
+    {% endif %}
+</div>
+{% elif stoffe %}
+<div class="empty-hint">
+    <div class="empty-hint-icon is-success">
+        <i class="fa-solid fa-circle-check"></i>
+    </div>
+    {% if befunde %}
+    <h3>Keine Einschränkung gefunden</h3>
+    <p>Für die Lagerklassen in diesem Lagerabschnitt ist keine
+       Separatlagerung und keine Auflage nach Tabelle 12 erforderlich.</p>
+    {% else %}
+    <h3>Keine Paarprüfung nötig</h3>
+    <p>Für die Prüfung braucht es mindestens zwei Stoffe mit eindeutiger
+       Lagerklasse im selben Lagerabschnitt.</p>
+    {% endif %}
+</div>
+{% else %}
+<div class="empty-hint">
+    <i class="fa-solid fa-flask placeholder-icon"></i>
+    <h3>Keine Gefahrstoffe im Lagerabschnitt</h3>
+    <p>Für diesen Lagerabschnitt ist kein Gefahrstoff erfasst.</p>
+</div>
+{% endif %}
+{% elif not gewaehlt %}
+<div class="empty-hint">
+    <i class="fa-solid fa-hand-pointer placeholder-icon"></i>
+    <h3>Lagerabschnitt wählen</h3>
+    <p>Wählen Sie oben einen Lagerabschnitt, um seine Lagerklassen zu prüfen.
+       Die vollständige Tabelle steht unabhängig davon darunter.</p>
+</div>
+{% endif %}
+
+<div class="content-card mb-4">
+    <div class="section-header">
+        <i class="fa-solid fa-table-cells-large icon-primary" aria-hidden="true"></i>
+        <h3>Tabelle 12 – Zusammenlagerungstabelle</h3>
+    </div>
+    <p class="text-sm text-muted">
+        {{ quelle }}. Die Zahlen sind Erläuterungen und unten aufklappbar.
+        Maßgeblich bleibt die amtliche Fassung; die Tabelle ist eine Arbeitshilfe.
+    </p>
+    <label for="matrixHighlight">Zeile und Spalte hervorheben</label>
+    <div class="inline-row mb-4">
+        <select id="matrixHighlight" class="search-bar filter-select">
+            <option value="">– keine –</option>
+            {% for klasse in lagerklassen %}
+            <option value="{{ klasse }}">{{ klasse }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table matrix-table" id="lgkMatrix">
+            <caption class="sr-only">Zusammenlagerungstabelle nach TRGS 510, Tabelle 12</caption>
+            <thead>
+                <tr>
+                    <th scope="col">LGK</th>
+                    {% for klasse in lagerklassen %}
+                    <th scope="col">{{ klasse }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for zeile in lagerklassen %}
+                <tr>
+                    <th scope="row">{{ zeile }}</th>
+                    {% for spalte in lagerklassen %}
+                    {% set wert = matrix[zeile][spalte] %}
+                    {% if wert == '+' %}{% set zellklasse = 'lgk-plus' %}
+                    {% elif wert == '-' %}{% set zellklasse = 'lgk-minus' %}
+                    {% else %}{% set zellklasse = 'lgk-nummer' %}{% endif %}
+                    <td class="{{ zellklasse }}" data-zeile="{{ zeile }}" data-spalte="{{ spalte }}">
+                        {% if wert == '-' %}
+                        <span title="Separatlagerung erforderlich" aria-label="Separatlagerung erforderlich">−</span>
+                        {% elif wert == '+' %}
+                        <span title="Zusammenlagerung erlaubt" aria-label="Zusammenlagerung erlaubt">+</span>
+                        {% else %}
+                        <a href="#erlaeuterung-{{ wert }}" title="Erläuterung {{ wert }}" aria-label="Erläuterung {{ wert }}">{{ wert }}</a>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="text-xs text-light mt-2">
+        Legende: <strong>+</strong> Zusammenlagerung erlaubt ·
+        <strong>−</strong> Separatlagerung erforderlich ·
+        <strong>1–8</strong> eingeschränkt erlaubt, siehe Erläuterung.
+    </p>
+</div>
+
+<div class="content-card">
+    <div class="section-header">
+        <i class="fa-solid fa-list-ol icon-primary" aria-hidden="true"></i>
+        <h3>Erläuterungen 1–8</h3>
+    </div>
+    {% for nr, text in erlaeuterungen.items() %}
+    <details class="erlaeuterung" id="erlaeuterung-{{ nr }}">
+        <summary>
+            <span class="badge badge-warning">{{ nr }}</span>
+            {{ erlaeuterung_titel[nr] }}
+        </summary>
+        <p>{{ text }}</p>
+    </details>
+    {% endfor %}
+</div>
+
+<script>
+// Hebt die gewaehlte Lagerklasse in Zeile und Spalte hervor. Eine Auswahl statt
+// Klick auf die Zellen: Tastatur und Vorleseprogramm erreichen sie zuverlaessig.
+(function () {
+    const auswahl = document.getElementById('matrixHighlight');
+    const tabelle = document.getElementById('lgkMatrix');
+    if (!auswahl || !tabelle) return;
+
+    function markieren() {
+        const wert = auswahl.value;
+        tabelle.querySelectorAll('td[data-zeile]').forEach(function (zelle) {
+            const aktiv = wert !== '' &&
+                (zelle.dataset.zeile === wert || zelle.dataset.spalte === wert);
+            zelle.classList.toggle('is-aktiv', aktiv);
+        });
+    }
+
+    auswahl.addEventListener('change', markieren);
+    markieren();
+})();
+
+// Ein Zahlverweis in der Matrix springt zur Erläuterung. <details> öffnet sich
+// beim Sprung nicht von selbst - hier nachgeholt, sonst landet man vor einer
+// zugeklappten Zeile und muss ein zweites Mal klicken.
+(function () {
+    function zielOeffnen() {
+        if (!window.location.hash) return;
+        let ziel = null;
+        try {
+            ziel = document.querySelector(window.location.hash);
+        } catch (e) {
+            return;  // ungültiger Fragment-Bezeichner
+        }
+        if (ziel && ziel.tagName === 'DETAILS') ziel.open = true;
+    }
+    window.addEventListener('hashchange', zielOeffnen);
+    zielOeffnen();
+})();
+</script>
+{% endblock %}

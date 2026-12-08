@@ -35,6 +35,7 @@ from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, 
 from reportlab.lib.styles import getSampleStyleSheet
 from ldap_auth import authenticate_ldap, is_ldap_enabled
 import mengenschwellen
+import trgs510
 import wikidata
 import echa_anhang_vi
 import sdb_parser
@@ -117,7 +118,7 @@ def handle_csrf_error(e):
 # (base.html: ?v={{ APP_VERSION }}). Nach Änderungen an style.css muss diese
 # Zahl hochgezählt werden, sonst liefern die Browser weiter die alte Fassung
 # aus ihrem Cache und die Änderung wirkt beim Nutzer nicht.
-APP_VERSION = "2.6.6"
+APP_VERSION = "2.6.7"
 
 # Obergrenze der Trefferliste in /suche. Eine breite Suche ("e") würde sonst
 # wieder tausende Zeilen rendern - genau der Fall, den die Standortansicht
@@ -581,7 +582,9 @@ def trgs_warnungen_fuer(gefahrstoffe):
     Die Paarregel bleibt exakt: Ein Stoff wird markiert, wenn im selben
     Lagerabschnitt ein anderer Stoff mit einer unverträglichen Lagerklasse
     steht. Stehen zwei Stoffe derselben unverträglichen Klasse zusammen, gilt
-    das ebenfalls als Konflikt.
+    das ebenfalls als Konflikt. "Auflagen" (Zahl 1-8 der Tabelle 12) ist keine
+    Unverträglichkeit und erzeugt kein Verbotssymbol; diese Bedingungen zeigt
+    die Seite /zusammenlagerung.
     """
     try:
         from trgs510 import check_zusammenlagerung
@@ -1164,6 +1167,28 @@ def _datum_aus_formular(wert):
     if not wert:
         return None
     return datetime.strptime(wert, '%Y-%m-%d').date()
+
+
+def _lagerklasse_aus_formular(wert):
+    """Normalisiert die Lagerklasse; Rückgabe (klasse, fehlermeldung).
+
+    Ein leeres Feld bleibt leer (die Lagerklasse ist optional). Eine
+    unvollständige Angabe wie "8" wird abgelehnt: Sie ließe sich keiner Zeile
+    der Zusammenlagerungstabelle eindeutig zuordnen. Früher galt ein
+    unbekannter Wert in der Prüfung als "erlaubt" - ein stilles "alles in
+    Ordnung".
+    """
+    roh = (wert or '').strip()
+    if not roh:
+        return None, None
+    klasse = trgs510.normalisiere_lgk(roh)
+    if klasse is None:
+        return None, (f'Ungültige Lagerklasse „{roh}“. Bitte die vollständige '
+                      'Klasse nach TRGS 510 angeben – z. B. „8A“ oder „8B“ '
+                      'statt „8“. Erlaubt sind: 1, 2A, 2B, 3, 4.1A, 4.1B, '
+                      '4.2, 4.3, 5.1A, 5.1B, 5.1C, 5.2, 6.1A–6.1D, 6.2, 7, '
+                      '8A, 8B, 10, 11, 12, 13.')
+    return klasse, None
 
 
 def _plus_jahre(datum, jahre):
@@ -2135,6 +2160,99 @@ def mengenschwellen_seite():
                            uebersicht=uebersicht,
                            gesamtgrenze=mengenschwellen.GESAMT_KLEINMENGEN_KG)
 
+
+@app.route('/zusammenlagerung')
+@login_required
+def zusammenlagerung_seite():
+    """Zusammenlagerung nach TRGS 510: Prüfung je Lagerabschnitt und Tabelle 12.
+
+    Dieselbe Ebene wie die Mengenschwellen: der Unterbereich des Standortbaums.
+    Geprüft werden die Lagerklassenpaare der Stoffe, die der Benutzer sehen
+    darf. Die Matrix ist statisch und für alle Rollen lesbar; sie ändert keine
+    Daten.
+    """
+    bereiche = get_accessible_bereiche()
+
+    # Auswahlbaum: alle Unterbereiche der sichtbaren Bereiche. Die
+    # Bereichszugehörigkeit ist die Berechtigungsgrenze - dieselbe wie in
+    # get_gefahrstoff_query() und darf_unterbereich().
+    standort_gruppen = []
+    erlaubte_ids = set()
+    for bereich in bereiche:
+        staende = (Unterbereich.query
+                   .filter_by(bereich_id=bereich.id)
+                   .order_by(Unterbereich.name).all())
+        if staende:
+            standort_gruppen.append({'bereich': bereich, 'standorte': staende})
+            erlaubte_ids.update(u.id for u in staende)
+
+    gewaehlt = request.args.get('unterbereich_id', type=int)
+    if gewaehlt is not None and gewaehlt not in erlaubte_ids:
+        flash('Kein Zugriff auf diesen Standort.', 'error')
+        return redirect(url_for('zusammenlagerung_seite'))
+
+    # Ohne Angabe: die letzte Wahl der Sitzung (wie auf /), sonst bei genau
+    # einem Standort dieser. Bei mehreren bleibt die Auswahl offen - die
+    # Matrix ist auch ohne Standort nutzbar.
+    if gewaehlt is None:
+        gemerkt = session.get('letzter_standort')
+        if gemerkt in erlaubte_ids:
+            gewaehlt = gemerkt
+        elif len(erlaubte_ids) == 1:
+            gewaehlt = next(iter(erlaubte_ids))
+
+    unterbereich = None
+    stoffe = []
+    befunde = []
+    relevant = []
+    zaehler = {'separat': 0, 'auflagen': 0, 'zulaessig': 0}
+    ohne_lagerklasse = []
+    unklare_lagerklasse = []
+    nicht_pruefbar = 0
+    gesamt_kg = 0.0
+    ohne_menge = 0
+
+    if gewaehlt is not None:
+        unterbereich = db.session.get(Unterbereich, gewaehlt)
+        stoffe = (get_gefahrstoff_query()
+                  .filter(Gefahrstoff.unterbereich_id == gewaehlt)
+                  .order_by(Gefahrstoff.name).all())
+        pruefung = trgs510.pruefe_lagerabschnitt(stoffe)
+        befunde = pruefung['befunde']
+        relevant = pruefung['relevant']
+        zaehler = pruefung['zaehler']
+        ohne_lagerklasse = pruefung['ohne_lagerklasse']
+        unklare_lagerklasse = pruefung['unklare_lagerklasse']
+        nicht_pruefbar = pruefung['nicht_pruefbar']
+        for stoff in stoffe:
+            kg, _ = mengenschwellen.menge_in_kg(stoff.menge,
+                                                stoff.mengeneinheit)
+            if kg is None:
+                ohne_menge += 1
+            else:
+                gesamt_kg += kg
+
+    return render_template(
+        'zusammenlagerung.html',
+        standort_gruppen=standort_gruppen,
+        gewaehlt=gewaehlt,
+        unterbereich=unterbereich,
+        stoffe=stoffe,
+        befunde=befunde,
+        relevant=relevant,
+        zaehler=zaehler,
+        ohne_lagerklasse=ohne_lagerklasse,
+        unklare_lagerklasse=unklare_lagerklasse,
+        nicht_pruefbar=nicht_pruefbar,
+        gesamt_kg=gesamt_kg,
+        ohne_menge=ohne_menge,
+        lagerklassen=trgs510.LAGERKLASSEN,
+        matrix=trgs510.MATRIX_DICT,
+        erlaeuterungen=trgs510.ERLAEUTERUNGEN,
+        erlaeuterung_titel=trgs510.ERLAEUTERUNG_TITEL,
+        quelle=trgs510.QUELLE,
+    )
+
 # ─── Standorte ───────────────────────────────────────────────────────────────
 
 @app.route('/locations', methods=['GET', 'POST'])
@@ -2592,7 +2710,11 @@ def add():
             h_saetze    = request.form.get('h_saetze')
             p_saetze    = request.form.get('p_saetze')
             lagerort    = request.form.get('lagerort')
-            lagerklasse = request.form.get('lagerklasse')
+            lagerklasse, lagerklasse_fehler = _lagerklasse_aus_formular(
+                request.form.get('lagerklasse'))
+            if lagerklasse_fehler:
+                flash(lagerklasse_fehler, 'error')
+                return redirect(url_for('add'))
             menge_str   = request.form.get('menge')
             mengeneinheit = request.form.get('mengeneinheit')
             
@@ -2701,6 +2823,14 @@ def edit_stoff(id):
     bereiche = get_accessible_bereiche()
 
     if request.method == 'POST':
+        # Lagerklasse vor dem ersten Schreibzugriff auf das Objekt prüfen:
+        # Ein späteres redirect darf keine halb geänderten Felder hinterlassen.
+        lagerklasse, lagerklasse_fehler = _lagerklasse_aus_formular(
+            request.form.get('lagerklasse'))
+        if lagerklasse_fehler:
+            flash(lagerklasse_fehler, 'error')
+            return redirect(url_for('edit_stoff', id=id))
+
         stoff.name       = request.form.get('name')
         stoff.cas_nummer = request.form.get('cas_nummer')
         stoff.eg_nummer  = request.form.get('eg_nummer')
@@ -2721,7 +2851,7 @@ def edit_stoff(id):
         stoff.h_saetze    = request.form.get('h_saetze')
         stoff.p_saetze    = request.form.get('p_saetze')
         stoff.lagerort    = request.form.get('lagerort')
-        stoff.lagerklasse = request.form.get('lagerklasse')
+        stoff.lagerklasse = lagerklasse
         stoff.mengeneinheit = request.form.get('mengeneinheit')
         
         # Neue Felder Section 5

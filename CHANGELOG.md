@@ -2,6 +2,45 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+### v3.51 – Zusammenlagerung nach TRGS 510 (Dezember 2026, APP_VERSION 2.6.7)
+
+* **Neu: Seite _Zusammenlagerung (TRGS 510)_** als zweite Registerkarte neben
+  den Mengenschwellen – kein zusätzlicher Navigationspunkt, weil die Leiste an
+  der Breitengrenze ist. Beide Seiten prüfen dieselbe Ebene, den
+  **Lagerabschnitt** (Unterbereich des Standorts).
+* **Vollständige Tabelle 12** aus TRGS 510, Abschnitt 13.3 (Ausgabe Dezember
+  2020, Fassung 16.02.2021): 24 Lagerklassen, Werte `+` (erlaubt), `−`
+  (Separatlagerung) und `1`–`8` (Auflagen), dazu die Erläuterungen 1–8 im
+  Volltext. Die Matrix wurde am 08.12.2026 aus der amtlichen BAuA-PDF
+  extrahiert, auf Symmetrie geprüft und mit bekannten Zellen abgesichert.
+* **Die alte vereinfachte Matrix ist ersetzt.** Sie war im Modul selbst als
+  „vereinfacht" gekennzeichnet und meldete u. a. LGK 3/5.1B und LGK 8A/8B/4.2
+  fälschlich als verboten; beides sind Auflagen (Erläuterung 4 bzw. 6). Die
+  Übersicht und die Detailseite markieren jetzt nur noch echte
+  Separatlagerungen (und nicht prüfbare Lagerklassen).
+* **Prüfung je Lagerabschnitt:** Paare werden nach Lagerklassenkombination
+  gruppiert (nicht je Stoffpaar), mit betroffenen Stoffen, Status und
+  Erläuterung. Zwei Stoffe derselben Klasse nutzen den Diagonalwert der
+  Tabelle (z. B. zwei Gase: Erläuterung 3).
+* **Nicht prüfbare Angaben werden ausgewiesen**, nicht stillschweigend
+  übergangen: Stoffe ohne Lagerklasse und unvollständige Angaben wie „8"
+  stehen als Warnung auf der Seite. Die Matrix bewertet das Klassenpaar, nicht
+  die Produktverträglichkeit; Tabellen 13/14 (Brandmelde- und Löschanlagen)
+  nennt sie nur.
+* **Lagerklassen-Validierung beim Anlegen und Bearbeiten:** Nur die 24
+  kanonischen Klassen werden gespeichert. Kleinschreibung und Leerzeichen
+  werden normalisiert („8a" → „8A"); unvollständige Angaben („8", „4.1",
+  „6.1", „2", „10-13") werden mit einer Meldung abgelehnt. Vorher galt ein
+  unbekannter Wert in der Prüfung als „erlaubt".
+* **Rollen:** Die Seite ist für alle angemeldeten Rollen lesbar; die
+  Standortauswahl folgt derselben Berechtigungsgrenze wie die Übersicht.
+* **Keine Migration, keine neue Tabelle.** Die Matrix ist statische Fachlogik
+  in `trgs510.py`; die Mengen kommen aus `mengenschwellen.py`.
+* **APP_VERSION 2.6.7**, weil `style.css` die Registerzeile und die
+  Matrixdarstellung ergänzt.
+* **438 Tests grün**, davon 15 neu in `test_zusammenlagerung.py` (Matrix,
+  Auswertung, Seite, Berechtigung, Validierung).
+
 ### v3.50 – Inventur aus der Gefahrstoff-Übersicht erreichbar (Dezember 2026, APP_VERSION 2.6.6)
 
 * **Neu: Der Knopf _Inventur_ in der Standortansicht.** Die Schnell-Inventur hing

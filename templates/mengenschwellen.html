@@ -16,6 +16,14 @@
     </div>
 </div>
 
+{# Zwei TRGS-510-Seiten, die dieselbe Ebene (Lagerabschnitt) prüfen. Als
+   Registerzeile statt als Navigationspunkt: die Leiste ist an der
+   Breitengrenze (siehe base.html). #}
+<nav class="page-tabs" aria-label="TRGS 510">
+    <a href="{{ url_for('mengenschwellen_seite') }}" aria-current="page">Mengenschwellen</a>
+    <a href="{{ url_for('zusammenlagerung_seite') }}">Zusammenlagerung</a>
+</nav>
+
 {# Aufschlüsselung nach Art des Befunds. Die Kachel „Kleinmenge
    überschritten" ist die eigentliche Arbeitszahl: ab dort ist die Lagerung
    außerhalb eines Lagers nicht mehr zulässig. „Zusatzschwelle" ist die

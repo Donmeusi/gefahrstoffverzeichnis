@@ -3175,6 +3175,76 @@ footer i { color: var(--primary-ink); }
 .import-zuordnung .table-responsive { margin-top: 0.5rem; }
 
 /* ============================================================
+   REGISTERZEILE FUER VERWANDTE SEITEN
+   ============================================================ */
+/* Links statt Radioknoepfe: hier werden Seiten gewechselt, nicht ein
+   Formularzustand. Die aktive Seite traegt aria-current="page". */
+.page-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+}
+.page-tabs a {
+    padding: 0.5rem 0.9rem;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    text-decoration: none;
+}
+.page-tabs a:hover { color: var(--primary-ink); }
+.page-tabs a[aria-current="page"] {
+    color: var(--primary-ink);
+    border-bottom-color: var(--primary);
+}
+
+/* ============================================================
+   ZUSAMMENLAGERUNG (TRGS 510)
+   ============================================================ */
+/* 24 Spalten passen auf kein Telefon. Die Tabelle scrollt waagerecht; die
+   Kopfzeile bleibt oben, die Klassenspalte links stehen. Die Farbe traegt
+   nur die Bedeutung des Feldes, nicht die Auswahl. */
+.matrix-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--fs-xs);
+}
+.matrix-table th,
+.matrix-table td {
+    padding: 0.3rem 0.45rem;
+    text-align: center;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+}
+.matrix-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--bg-card);
+}
+.matrix-table tbody th {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--bg-card);
+    text-align: left;
+}
+.matrix-table td.lgk-plus    { background: var(--success-light); color: var(--on-success); }
+.matrix-table td.lgk-minus   { background: var(--danger-light);  color: var(--on-danger); }
+.matrix-table td.lgk-nummer  { background: var(--warning-light); color: var(--on-warning); }
+.matrix-table td.is-aktiv    { outline: 2px solid var(--primary); outline-offset: -2px; }
+.matrix-table a { color: inherit; font-weight: 700; text-decoration: none; }
+.matrix-table a:hover { text-decoration: underline; }
+
+.erlaeuterung { padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+.erlaeuterung:last-child { border-bottom: 0; }
+.erlaeuterung summary { cursor: pointer; font-weight: 600; }
+.erlaeuterung p { margin: 0.5rem 0 0; font-size: var(--fs-sm); }
+
+/* ============================================================
    BEWEGUNG REDUZIEREN
    ============================================================ */
 /* Die Oberfläche bewegt sich an vielen Stellen: body läuft bei jedem

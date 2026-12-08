@@ -1,6 +1,6 @@
 # 📘 Benutzerhandbuch: Gefahrstoffverzeichnis
 
-**Version 3.49 · Stand 28. November 2026**
+**Version 3.51 · Stand 8. Dezember 2026**
 
 Willkommen im Gefahrstoffverzeichnis. Diese Anwendung verwaltet Gefahrstoffe,
 ihre Lagerorte, Sicherheitsdatenblätter und Betriebsanweisungen — und sie
@@ -475,6 +475,10 @@ Die Seite **Mengenschwellen** prüft, ob in einem Lagerabschnitt die Mengen
 zusammen so groß werden, dass eine Lagerung außerhalb eines Lagers nicht mehr
 zulässig ist. Die Zahl im Menüpunkt entspricht der Anzahl der Befunde.
 
+Seit v3.51 hat die Seite eine zweite Registerkarte **Zusammenlagerung** (9.5):
+Sie prüft, ob die Lagerklassen der Stoffe im selben Lagerabschnitt zusammen
+gelagert werden dürfen.
+
 ### 9.1 Wovon die Prüfung ausgeht
 
 * **Bezugsebene ist der Lagerabschnitt** — in der Anwendung der **Unterbereich**
@@ -541,6 +545,58 @@ wo die Menge entsteht:
   Stoff nicht doppelt gezählt.
 * Die Box braucht JavaScript. Ist es abgeschaltet, bleibt sie einfach leer; die
   verbindliche Liste steht weiterhin auf der Seite **Mengenschwellen**.
+
+### 9.5 Zusammenlagerung (TRGS 510)
+
+Die Registerkarte **Zusammenlagerung** beantwortet die zweite Frage der
+TRGS 510: Nicht nur die Menge, sondern auch die **Kombination der
+Lagerklassen** entscheidet, ob Stoffe im selben Lagerabschnitt stehen dürfen.
+
+**Aufbau der Seite**
+
+* Oben wählen Sie einen **Lagerabschnitt**. Geprüft werden die Stoffe, die
+  dort direkt liegen — dieselbe Ebene wie bei den Mengenschwellen.
+* Die Befunde sind **nach Lagerklassenkombination gruppiert**, nicht je
+  Stoffpaar: „LGK 3 × LGK 5.1B: Auflagen Nr. 4, betroffen: Aceton, …".
+* Darunter steht die vollständige **Tabelle 12** mit allen 24 Lagerklassen.
+  Über das Auswahlfeld lassen sich Zeile und Spalte einer Klasse hervorheben;
+  die Zahlen verweisen auf die Erläuterungen 1–8 unterhalb der Tabelle.
+
+**Was die Zeichen bedeuten**
+
+| Zeichen | Bedeutung |
+|---|---|
+| **+** | Zusammenlagerung erlaubt |
+| **−** | Separatlagerung erforderlich: unterschiedliche Lagerabschnitte mit mindestens 90 min Feuerwiderstand |
+| **1–8** | eingeschränkt erlaubt; die Erläuterung mit dieser Nummer nennt die Bedingungen |
+
+Ein anderes Regal im selben Raum genügt bei **−** nicht. Die Erläuterungen
+nennen u. a. Höchstzahlen für Druckgasbehälter (Nr. 2 und 3), die Bedingungen
+der Tabellen 13 und 14 für Mengen und Brandschutz (Nr. 4, 7 und 8) sowie das
+Verbot zusätzlicher brennbarer Materialien (Nr. 5).
+
+**Unvollständige Lagerklassen**
+
+Eine Angabe wie „8" ist nicht eindeutig — gemeint ist „8A" oder „8B".
+Solche Stoffe gehen in keine Paarprüfung ein und werden auf der Seite
+ausdrücklich unter **Nicht geprüft** genannt, ebenso Stoffe ohne Lagerklasse.
+Seit v3.51 lehnt das Stoffformular unvollständige Angaben beim Speichern ab
+und normalisiert die Schreibweise („8a" wird zu „8A").
+
+**Grenzen — bitte lesen**
+
+* Die Matrix bewertet das **Lagerklassenpaar**, nicht die Verträglichkeit
+  jedes konkreten Produktpaars. Sicherheitsdatenblatt (Abschnitte 7 und 10),
+  H-/EUH-/P-Sätze und die Gefährdungsbeurteilung bleiben maßgeblich.
+* Die Bedingungen der Erläuterungen (Gebindezahlen, Brandmelde- und
+  Löschanlagen, Feuerwehr-Eintreffzeit, brennbare Materialien) kann die App
+  nicht prüfen. Sie nennt sie, behauptet aber keine Einhaltung.
+* Die Mengenangabe auf der Seite ist eine Näherung (Liter werden wie
+  Kilogramm gerechnet). Unter 200 kg greifen die Maßnahmen des Abschnitts 13
+  grundsätzlich nicht (TRGS 510 Nr. 13.1 Abs. 2), außer bei Sondervorschriften.
+* Quelle ist **TRGS 510, Abschnitt 13.3, Tabelle 12**, Ausgabe Dezember 2020,
+  Fassung 16.02.2021; die Matrix wurde am 08.12.2026 gegen die amtliche
+  BAuA-PDF abgeglichen. Maßgeblich bleibt die jeweils geltende Fassung.
 
 ## 10. Suche, Filter und Exporte
 
@@ -890,8 +946,10 @@ Diese Anwendung wird laufend weiterentwickelt. Die vollständige Änderungsliste
 steht in `CHANGELOG.md`; die Datenschutz-Dokumentation in
 `DATENSCHUTZ_UND_TOM.md`.
 
-**Die wichtigsten Schritte bis Version 3.49:**
+**Die wichtigsten Schritte bis Version 3.51:**
 
+* **v3.51** — *Neu:* Zusammenlagerung nach TRGS 510: vollständige Tabelle 12 mit Erläuterungen, Prüfung je Lagerabschnitt und Lagerklassen-Validierung
+* **v3.50** — *Neu:* Knopf „Inventur" in der Standortansicht, mit Rückweg in die Übersicht nach dem Speichern
 * **v3.49** — Gelöschte Gefahrstoffe lassen sich aus der Systemhistorie wiederherstellen; Sicherheitsprüfung der Skripte ohne offenen Befund
 * **v3.48** — *Neu:* Knopf „Wiederherstellen" in der Systemhistorie (nur Administratoren)
 * **v3.47** — *Neu:* Gedrucktes Gesamtverzeichnis mit Inhaltsverzeichnis und einer Seite je Standort

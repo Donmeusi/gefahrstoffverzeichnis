@@ -152,6 +152,7 @@
                     <div class="form-group">
                         <label for="lagerklasse">Lagerklasse (TRGS 510)</label>
                         <input type="text" id="lagerklasse" name="lagerklasse" value="{{ stoff.lagerklasse or '' }}" placeholder="z. B. 3, 4.1A, 8B" list="lgk-list">
+                        <small class="text-light">Bitte eindeutig angeben: „8A“/„8B“, „4.1A“/„4.1B“, „6.1A“–„6.1D“.</small>
                         <datalist id="lgk-list">
                             <option value="1">1 - Explosivstoffe</option>
                             <option value="2A">2A - Gase (verdichtet, verflüssigt)</option>

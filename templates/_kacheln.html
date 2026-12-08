@@ -20,7 +20,7 @@
             <a href="{{ url_for('view_stoff', id=stoff.id) }}" class="stoff-card-title">
                 {{ stoff.name }}
                 {% if stoff.id in trgs_warnungen %}
-                <i class="fa-solid fa-triangle-exclamation card-title-warn" title="Zusammenlagerungsverbot (TRGS 510)"></i>
+                <i class="fa-solid fa-triangle-exclamation card-title-warn" title="Zusammenlagerung nach TRGS 510 prüfen"></i>
                 {% endif %}
             </a>
             <div class="stoff-card-cas">{{ stoff.cas_nummer or 'Keine CAS' }}</div>
