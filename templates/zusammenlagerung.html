@@ -19,7 +19,7 @@
     </div>
 
     <nav class="section-tabs" aria-label="TRGS 510">
-        <a href="{{ url_for('mengenschwellen_seite') }}">
+        <a href="{% if gewaehlt %}{{ url_for('mengenschwellen_seite', unterbereich_id=gewaehlt) }}{% else %}{{ url_for('mengenschwellen_seite') }}{% endif %}">
             <i class="fa-solid fa-scale-unbalanced" aria-hidden="true"></i>
             Mengenschwellen
             {% if mengenschwellen_count %}<span class="tab-count">{{ mengenschwellen_count }}</span>{% endif %}

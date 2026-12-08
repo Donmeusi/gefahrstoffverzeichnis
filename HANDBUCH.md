@@ -1,6 +1,6 @@
 # 📘 Benutzerhandbuch: Gefahrstoffverzeichnis
 
-**Version 3.53 · Stand 8. Dezember 2026**
+**Version 3.54 · Stand 8. Dezember 2026**
 
 Willkommen im Gefahrstoffverzeichnis. Diese Anwendung verwaltet Gefahrstoffe,
 ihre Lagerorte, Sicherheitsdatenblätter und Betriebsanweisungen — und sie
@@ -477,6 +477,11 @@ lassen sich an einer Stelle ändern.
 Die Seite **Mengenschwellen** prüft, ob in einem Lagerabschnitt die Mengen
 zusammen so groß werden, dass eine Lagerung außerhalb eines Lagers nicht mehr
 zulässig ist. Die Zahl im Menüpunkt entspricht der Anzahl der Befunde.
+
+Oben lässt sich ein **Lagerabschnitt** wählen; **Alle Lagerabschnitte** zeigt
+die Gesamtliste. Die Auswahl filtert Liste, Kennzahlen und Maßnahmenkarten;
+der Zähler im Menü bleibt die Gesamtzahl. Geprüft wird der gewählte Abschnitt
+selbst — Stoffe in Unter-Standorten zählen nicht mit.
 
 Seit v3.51 hat die Seite eine zweite Registerkarte **Zusammenlagerung** (9.5):
 Sie prüft, ob die Lagerklassen der Stoffe im selben Lagerabschnitt zusammen
@@ -982,8 +987,9 @@ Diese Anwendung wird laufend weiterentwickelt. Die vollständige Änderungsliste
 steht in `CHANGELOG.md`; die Datenschutz-Dokumentation in
 `DATENSCHUTZ_UND_TOM.md`.
 
-**Die wichtigsten Schritte bis Version 3.53:**
+**Die wichtigsten Schritte bis Version 3.54:**
 
+* **v3.54** — *Neu:* Lagerabschnitt-Auswahl auf der Mengenschwellen-Seite (wie bei der Zusammenlagerung)
 * **v3.53** — *Neu:* Erklärungen zu den drei Stufen und Maßnahmenkarten zu den Mengenschwellen (allgemein und je Stoffgruppe)
 * **v3.52** — *Aussehen:* Mengenschwellen und Zusammenlagerung als eigener TRGS-510-Bereich (Band, Kicker, Register, Statuszeile, Legende); Hinweis in der Standortansicht
 * **v3.51** — *Neu:* Zusammenlagerung nach TRGS 510: vollständige Tabelle 12 mit Erläuterungen, Prüfung je Lagerabschnitt und Lagerklassen-Validierung

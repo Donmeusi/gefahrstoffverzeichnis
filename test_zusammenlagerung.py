@@ -213,6 +213,36 @@ class TestSeiteUndValidierung(unittest.TestCase):
         self.assertIn('severity-legend', html)
         self.assertIn('method-note', html)
 
+    def test_mengenschwellen_filter_nach_lagerabschnitt(self):
+        html = self._seite(f'/mengenschwellen?unterbereich_id={self.raum_id}')
+        self.assertIn('Alle Lagerabschnitte', html)
+        self.assertIn('Gefiltert auf', html)
+        self.assertIn('Aceton', html)
+        self.assertIn('mengen-row', html)
+        # Der Wechsel zur Zusammenlagerung nimmt den Abschnitt mit.
+        self.assertIn(f'/zusammenlagerung?unterbereich_id={self.raum_id}', html)
+
+        leer = self._seite(f'/mengenschwellen?unterbereich_id={self.schrank_id}')
+        self.assertIn('Gefiltert auf', leer)
+        self.assertNotIn('class="mengen-row', leer)
+        self.assertNotIn('Reinigungsalkohol', leer)
+        self.assertIn('Kein Handlungsbedarf', leer)
+
+    def test_mengenschwellen_filter_prueft_berechtigung(self):
+        self.client.get('/logout')
+        self.client.post('/login', data={'username': 'leser',
+                                         'password': 'pass123'},
+                         follow_redirects=True)
+        antwort = self.client.get(
+            f'/mengenschwellen?unterbereich_id={self.fremd_id}')
+        self.assertEqual(antwort.status_code, 302)
+        self.assertTrue(antwort.headers['Location'].endswith(
+            '/mengenschwellen'))
+
+        eigen = self._seite(
+            f'/mengenschwellen?unterbereich_id={self.raum_id}')
+        self.assertIn('Gefiltert auf', eigen)
+
     def test_mengenschwellen_erklaeren_stufen_und_massnahmen(self):
         html = self._seite('/mengenschwellen')
         self.assertIn('Was bedeuten die Stufen?', html)

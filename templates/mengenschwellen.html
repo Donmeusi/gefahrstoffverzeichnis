@@ -30,12 +30,48 @@
             Mengenschwellen
             {% if mengenschwellen_count %}<span class="tab-count">{{ mengenschwellen_count }}</span>{% endif %}
         </a>
-        <a href="{{ url_for('zusammenlagerung_seite') }}">
+        <a href="{% if gewaehlt %}{{ url_for('zusammenlagerung_seite', unterbereich_id=gewaehlt) }}{% else %}{{ url_for('zusammenlagerung_seite') }}{% endif %}">
             <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
             Zusammenlagerung
         </a>
     </nav>
 </section>
+
+{# Auswahl des Lagerabschnitts wie auf der Zusammenlagerung. "Alle
+   Lagerabschnitte" bleibt der Standard; die Liste, die Kennzahlen und die
+   Maßnahmen beziehen sich dann auf alle sichtbaren Abschnitte. #}
+<form method="get" action="{{ url_for('mengenschwellen_seite') }}" class="content-card mb-4">
+    <div class="card-pad">
+        <label for="unterbereich_id">Lagerabschnitt wählen</label>
+        <div class="inline-row">
+            <select id="unterbereich_id" name="unterbereich_id" class="search-bar filter-select">
+                <option value="">Alle Lagerabschnitte</option>
+                {% for gruppe in standort_gruppen %}
+                <optgroup label="{{ gruppe.bereich.name }}">
+                    {% for standort in gruppe.standorte %}
+                    <option value="{{ standort.id }}" {% if gewaehlt == standort.id %}selected{% endif %}>{{ standort.get_full_path() }}</option>
+                    {% endfor %}
+                </optgroup>
+                {% else %}
+                <option value="" disabled>Keine Standorte sichtbar</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-outline btn-sm">
+                <i class="fa-solid fa-filter" aria-hidden="true"></i> Anzeigen
+            </button>
+        </div>
+        {% if gewaehlt and unterbereich %}
+        <p class="text-sm text-muted mt-2">
+            Gefiltert auf <strong>{{ unterbereich.get_full_path() }}</strong> ·
+            <a href="{{ url_for('mengenschwellen_seite') }}">alle Lagerabschnitte</a>
+        </p>
+        {% endif %}
+        <p class="text-xs text-light mt-2">
+            Geprüft wird der gewählte Lagerabschnitt selbst; Stoffe in
+            Unter-Standorten zählen nicht mit.
+        </p>
+    </div>
+</form>
 
 {% set befunde_gesamt = uebersicht.ueberschritten + uebersicht.zusatz + uebersicht.gesamt %}
 {% if befunde_gesamt %}

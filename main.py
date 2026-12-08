@@ -953,6 +953,27 @@ def get_accessible_bereiche():
         return current_user.assigned_bereiche.order_by(Bereich.name).all()
 
 
+def standort_gruppen_fuer_auswahl():
+    """Alle Unterbereiche der sichtbaren Bereiche, nach Bereich gruppiert.
+
+    Rückgabe: (gruppen, ids). 'gruppen' ist eine Liste aus
+    {'bereich', 'standorte'} für die <optgroup>-Auswahl; 'ids' ist die Menge
+    der erlaubten Unterbereich-IDs. Dieselbe Berechtigungsgrenze wie
+    get_gefahrstoff_query() und darf_unterbereich().
+    """
+    bereiche = get_accessible_bereiche()
+    gruppen = []
+    ids = set()
+    for bereich in bereiche:
+        staende = (Unterbereich.query
+                   .filter_by(bereich_id=bereich.id)
+                   .order_by(Unterbereich.name).all())
+        if staende:
+            gruppen.append({'bereich': bereich, 'standorte': staende})
+            ids.update(u.id for u in staende)
+    return gruppen, ids
+
+
 def is_cmr_stoff(h_saetze):
     if not h_saetze:
         return False
@@ -1421,6 +1442,7 @@ def mengenschwellen_liste():
         if ub_id not in ort_texte:
             ort_texte[ub_id] = standort_text(ub_id)
         eintraege.append({
+            'unterbereich_id': ub_id,
             'objekt': ort_texte[ub_id],
             'objekt_link': url_for('standort', unterbereich_id=ub_id),
             'bezeichnung': befund['bezeichnung'],
@@ -2158,13 +2180,31 @@ def mengenschwellen_seite():
     ist bereits das importierte Modul, eine gleichnamige View würde es
     überschatten.
     """
+    standort_gruppen, erlaubte_ids = standort_gruppen_fuer_auswahl()
+    gewaehlt = request.args.get('unterbereich_id', type=int)
+    if gewaehlt is not None and gewaehlt not in erlaubte_ids:
+        flash('Kein Zugriff auf diesen Standort.', 'error')
+        return redirect(url_for('mengenschwellen_seite'))
+
+    # Die Liste kommt aus demselben Cache wie der Navigationszähler. Für die
+    # Auswahl wird sie lokal gefiltert - der Zähler bleibt bewusst global.
     eintraege = mengenschwellen_alle()
+    if gewaehlt is not None:
+        eintraege = [e for e in eintraege
+                     if e.get('unterbereich_id') == gewaehlt]
+    unterbereich = (db.session.get(Unterbereich, gewaehlt)
+                    if gewaehlt is not None else None)
+
+    stoffe = get_gefahrstoff_query()
+    if gewaehlt is not None:
+        stoffe = stoffe.filter(Gefahrstoff.unterbereich_id == gewaehlt)
+
     uebersicht = {
         'zusatz':        sum(1 for e in eintraege if e['status'] == 'zusatz'),
         'ueberschritten': sum(1 for e in eintraege if e['status'] == 'ueberschritten'),
         'gesamt':        sum(1 for e in eintraege if e['status'] == 'gesamt'),
         'abschnitte':    len(set(e['objekt'] for e in eintraege)),
-        'ohne_menge':    mengenschwellen.stoffe_ohne_menge(get_gefahrstoff_query().all()),
+        'ohne_menge':    mengenschwellen.stoffe_ohne_menge(stoffe.all()),
     }
 
     # Maßnahmen nur zu den Gruppen, die in den Befunden tatsächlich vorkommen.
@@ -2188,7 +2228,10 @@ def mengenschwellen_seite():
     return render_template('mengenschwellen.html', eintraege=eintraege,
                            uebersicht=uebersicht,
                            gesamtgrenze=mengenschwellen.GESAMT_KLEINMENGEN_KG,
-                           massnahmen=massnahmen)
+                           massnahmen=massnahmen,
+                           standort_gruppen=standort_gruppen,
+                           gewaehlt=gewaehlt,
+                           unterbereich=unterbereich)
 
 
 @app.route('/zusammenlagerung')
@@ -2201,20 +2244,10 @@ def zusammenlagerung_seite():
     darf. Die Matrix ist statisch und für alle Rollen lesbar; sie ändert keine
     Daten.
     """
-    bereiche = get_accessible_bereiche()
-
     # Auswahlbaum: alle Unterbereiche der sichtbaren Bereiche. Die
     # Bereichszugehörigkeit ist die Berechtigungsgrenze - dieselbe wie in
     # get_gefahrstoff_query() und darf_unterbereich().
-    standort_gruppen = []
-    erlaubte_ids = set()
-    for bereich in bereiche:
-        staende = (Unterbereich.query
-                   .filter_by(bereich_id=bereich.id)
-                   .order_by(Unterbereich.name).all())
-        if staende:
-            standort_gruppen.append({'bereich': bereich, 'standorte': staende})
-            erlaubte_ids.update(u.id for u in staende)
+    standort_gruppen, erlaubte_ids = standort_gruppen_fuer_auswahl()
 
     gewaehlt = request.args.get('unterbereich_id', type=int)
     if gewaehlt is not None and gewaehlt not in erlaubte_ids:

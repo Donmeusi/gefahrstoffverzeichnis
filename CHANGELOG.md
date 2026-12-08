@@ -2,6 +2,16 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+### v3.54 – Lagerabschnitt-Auswahl auf den Mengenschwellen (Dezember 2026, APP_VERSION 2.6.10)
+
+* **Neu: „Lagerabschnitt wählen"** wie auf der Zusammenlagerung;
+  „Alle Lagerabschnitte" bleibt der Standard.
+* Die Auswahl filtert **Liste, Kennzahlen, Stufen- und Maßnahmenkarten**;
+  der Zähler in der Navigation bleibt bewusst global.
+* Der Wechsel zwischen Mengenschwellen und Zusammenlagerung nimmt den
+  gewählten Abschnitt mit; die Berechtigung wird serverseitig geprüft.
+* Keine Migration. **446 Tests grün**, 2 neu.
+
 ### v3.53 – Erklärungen und Maßnahmen zu den Mengenschwellen (Dezember 2026, APP_VERSION 2.6.10)
 
 * **Neu: „Was bedeuten die Stufen?"** – drei kurze Erklärungen zu Kleinmenge,
