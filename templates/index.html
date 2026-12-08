@@ -93,6 +93,38 @@
     </div>
 </div>
 
+{# Der TRGS-510-Hinweis steht dort, wo gearbeitet wird. Er nennt beide
+   Prüfungen des Abschnitts; die Zeilensymbole allein erklaeren nicht, wo
+   die Details stehen. Nur wenn es etwas zu prüfen gibt. #}
+{% if mengen_befunde_anzahl or trgs_warnungen %}
+<div class="section-status section-status--warning">
+    <i class="fa-solid fa-scale-unbalanced" aria-hidden="true"></i>
+    <span>
+        <strong>TRGS 510 prüfen:</strong>
+        {% if mengen_befunde_anzahl %}
+        {{ mengen_befunde_anzahl }} {{ 'Mengen-Befund' if mengen_befunde_anzahl == 1 else 'Mengen-Befunde' }}
+        {% endif %}
+        {% if mengen_befunde_anzahl and trgs_warnungen %} · {% endif %}
+        {% if trgs_warnungen %}
+        {{ trgs_warnungen|length }} {{ 'Stoff' if trgs_warnungen|length == 1 else 'Stoffe' }}
+        mit Zusammenlagerungskonflikt
+        {% endif %}
+    </span>
+    <span class="section-status-links">
+        {% if mengen_befunde_anzahl %}
+        <a href="{{ url_for('mengenschwellen_seite') }}">Mengenschwellen</a>
+        {% endif %}
+        {% if trgs_warnungen %}
+        {% if trgs_abschnitt %}
+        <a href="{{ url_for('zusammenlagerung_seite', unterbereich_id=trgs_abschnitt) }}">Zusammenlagerung</a>
+        {% else %}
+        <a href="{{ url_for('zusammenlagerung_seite') }}">Zusammenlagerung</a>
+        {% endif %}
+        {% endif %}
+    </span>
+</div>
+{% endif %}
+
 <div class="index-grid">
     <!-- Sidebar -->
     <aside class="sidebar-locations card">

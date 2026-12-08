@@ -2,25 +2,37 @@
 {% block title %}Zusammenlagerung (TRGS 510) – Gefahrstoff-App{% endblock %}
 
 {% block content %}
-<div class="content-header">
-    <h1>
-        <div class="page-icon page-icon-warning">
-            <i class="fa-solid fa-layer-group"></i>
+{# Derselbe Abschnittskopf wie auf den Mengenschwellen: Kicker, Teal-Band
+   und gemeinsames Register. #}
+<section class="section-band" aria-labelledby="trgs-titel">
+    <p class="section-kicker">TRGS 510 · Lagerung</p>
+    <div class="content-header">
+        <div>
+            <h1 id="trgs-titel">
+                <div class="page-icon page-icon-accent">
+                    <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                </div>
+                Zusammenlagerung
+            </h1>
+            <p class="section-subline">Lagerklassenpaare im Lagerabschnitt</p>
         </div>
-        Zusammenlagerung (TRGS 510)
-    </h1>
-</div>
+    </div>
 
-{# Mengenschwellen und Zusammenlagerung prüfen dieselbe Ebene: den
-   Lagerabschnitt. Deshalb eine gemeinsame Registerzeile statt eines
-   zusätzlichen Navigationspunkts (die Leiste ist an der Breitengrenze). #}
-<nav class="page-tabs" aria-label="TRGS 510">
-    <a href="{{ url_for('mengenschwellen_seite') }}">Mengenschwellen</a>
-    <a href="{{ url_for('zusammenlagerung_seite') }}" aria-current="page">Zusammenlagerung</a>
-</nav>
+    <nav class="section-tabs" aria-label="TRGS 510">
+        <a href="{{ url_for('mengenschwellen_seite') }}">
+            <i class="fa-solid fa-scale-unbalanced" aria-hidden="true"></i>
+            Mengenschwellen
+            {% if mengenschwellen_count %}<span class="tab-count">{{ mengenschwellen_count }}</span>{% endif %}
+        </a>
+        <a href="{{ url_for('zusammenlagerung_seite') }}" aria-current="page">
+            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+            Zusammenlagerung
+        </a>
+    </nav>
+</section>
 
 <div class="content-card mb-4">
-    <div class="text-sm text-muted">
+    <div class="card-pad text-sm text-muted">
         <i class="fa-solid fa-circle-info icon-leading"></i>
         Geprüft werden die <strong>Lagerklassen</strong> der Stoffe, die Ihr
         Konto im selben <strong>Lagerabschnitt</strong> (Unterbereich des
@@ -37,6 +49,7 @@
 </div>
 
 <form method="get" action="{{ url_for('zusammenlagerung_seite') }}" class="content-card mb-4">
+    <div class="card-pad">
     <label for="unterbereich_id">Lagerabschnitt wählen</label>
     <div class="inline-row">
         <select id="unterbereich_id" name="unterbereich_id" class="search-bar filter-select">
@@ -55,6 +68,7 @@
             <i class="fa-solid fa-check" aria-hidden="true"></i> Prüfen
         </button>
     </div>
+    </div>
 </form>
 
 {% if unterbereich %}
@@ -71,40 +85,71 @@
     </div>
 </div>
 
+{% if zaehler.separat %}
+<div class="section-status section-status--danger">
+    <i class="fa-solid fa-ban" aria-hidden="true"></i>
+    <span>
+        <strong>Handlungsbedarf:</strong>
+        {{ zaehler.separat }} {{ 'Separatlagerung' if zaehler.separat == 1 else 'Separatlagerungen' }}
+        {%- if zaehler.auflagen %} · {{ zaehler.auflagen }} {{ 'Auflage' if zaehler.auflagen == 1 else 'Auflagen' }}{% endif %}
+    </span>
+</div>
+{% elif zaehler.auflagen %}
+<div class="section-status section-status--warning">
+    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+    <span>
+        <strong>Auflagen beachten:</strong>
+        {{ zaehler.auflagen }} {{ 'Kombination' if zaehler.auflagen == 1 else 'Kombinationen' }}
+        nur mit Erläuterung.
+    </span>
+</div>
+{% elif stoffe and befunde %}
+<div class="section-status section-status--ok">
+    <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+    <span><strong>Keine Einschränkung:</strong> alle geprüften Kombinationen sind zulässig.</span>
+</div>
+{% endif %}
+
+{# Dieselbe Kachelform wie auf den Mengenschwellen: linke Kante traegt den
+   Schweregrad, eine Null bleibt neutral. #}
 <div class="tile-row">
-    <div class="content-card cell-tile">
-        <div class="inline-row">
-            <i class="fa-solid fa-ban text-danger"></i>
-            <span class="tile-value">{{ zaehler.separat }}</span>
-            <span class="text-muted text-sm">Separatlagerung</span>
+    <div class="content-card cell-tile status-tile status-tile--danger{% if not zaehler.separat %} is-zero{% endif %}">
+        <div class="status-tile-head">
+            <i class="fa-solid fa-ban" aria-hidden="true"></i>
+            Separatlagerung
         </div>
+        <span class="tile-value">{{ zaehler.separat }}</span>
+        <span class="status-tile-note">Befunde</span>
     </div>
-    <div class="content-card cell-tile">
-        <div class="inline-row">
-            <i class="fa-solid fa-triangle-exclamation text-accent"></i>
-            <span class="tile-value">{{ zaehler.auflagen }}</span>
-            <span class="text-muted text-sm">nur mit Auflagen</span>
+    <div class="content-card cell-tile status-tile status-tile--warning{% if not zaehler.auflagen %} is-zero{% endif %}">
+        <div class="status-tile-head">
+            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            Nur mit Auflagen
         </div>
+        <span class="tile-value">{{ zaehler.auflagen }}</span>
+        <span class="status-tile-note">Befunde</span>
     </div>
-    <div class="content-card cell-tile">
-        <div class="inline-row">
-            <i class="fa-solid fa-circle-check text-success"></i>
-            <span class="tile-value">{{ zaehler.zulaessig }}</span>
-            <span class="text-muted text-sm">zulässige Kombinationen</span>
+    <div class="content-card cell-tile status-tile status-tile--success{% if not zaehler.zulaessig %} is-zero{% endif %}">
+        <div class="status-tile-head">
+            <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+            Zulässige Kombinationen
         </div>
+        <span class="tile-value">{{ zaehler.zulaessig }}</span>
+        <span class="status-tile-note">ohne Einschränkung</span>
     </div>
-    <div class="content-card cell-tile">
-        <div class="inline-row">
-            <i class="fa-solid fa-circle-question text-muted"></i>
-            <span class="tile-value">{{ nicht_pruefbar }}</span>
-            <span class="text-muted text-sm">nicht prüfbar</span>
+    <div class="content-card cell-tile status-tile status-tile--warning{% if not nicht_pruefbar %} is-zero{% endif %}">
+        <div class="status-tile-head">
+            <i class="fa-solid fa-circle-question" aria-hidden="true"></i>
+            Nicht prüfbar
         </div>
+        <span class="tile-value">{{ nicht_pruefbar }}</span>
+        <span class="status-tile-note">Stoffe ohne eindeutige LGK</span>
     </div>
 </div>
 
 {% if stoffe %}
 <div class="content-card mb-4">
-    <div class="text-sm text-muted">
+    <div class="card-pad text-sm text-muted">
         <i class="fa-solid fa-calculator icon-leading"></i>
         Gesamtmenge: <strong>{{ gesamt_kg|round(1) }} kg</strong>
         {%- if ohne_menge %} · {{ ohne_menge }} Stoff(e) ohne rechenbare Menge{% endif %}.
@@ -181,10 +226,12 @@
         </table>
     </div>
     {% if zaehler.zulaessig %}
-    <p class="text-xs text-light mt-2">
-        {{ zaehler.zulaessig }} weitere Lagerklassenkombination(en) ohne
-        Einschränkung sind hier nicht aufgeführt; die Matrix unten zeigt sie.
-    </p>
+    <div class="card-pad">
+        <p class="text-xs text-light">
+            {{ zaehler.zulaessig }} weitere Lagerklassenkombination(en) ohne
+            Einschränkung sind hier nicht aufgeführt; die Matrix unten zeigt sie.
+        </p>
+    </div>
     {% endif %}
 </div>
 {% elif stoffe %}
@@ -219,22 +266,24 @@
 {% endif %}
 
 <div class="content-card mb-4">
-    <div class="section-header">
-        <i class="fa-solid fa-table-cells-large icon-primary" aria-hidden="true"></i>
-        <h3>Tabelle 12 – Zusammenlagerungstabelle</h3>
-    </div>
-    <p class="text-sm text-muted">
-        {{ quelle }}. Die Zahlen sind Erläuterungen und unten aufklappbar.
-        Maßgeblich bleibt die amtliche Fassung; die Tabelle ist eine Arbeitshilfe.
-    </p>
-    <label for="matrixHighlight">Zeile und Spalte hervorheben</label>
-    <div class="inline-row mb-4">
-        <select id="matrixHighlight" class="search-bar filter-select">
-            <option value="">– keine –</option>
-            {% for klasse in lagerklassen %}
-            <option value="{{ klasse }}">{{ klasse }}</option>
-            {% endfor %}
-        </select>
+    <div class="card-pad">
+        <div class="section-header">
+            <i class="fa-solid fa-table-cells-large icon-primary" aria-hidden="true"></i>
+            <h3>Tabelle 12 – Zusammenlagerungstabelle</h3>
+        </div>
+        <p class="text-sm text-muted">
+            {{ quelle }}. Die Zahlen sind Erläuterungen und unten aufklappbar.
+            Maßgeblich bleibt die amtliche Fassung; die Tabelle ist eine Arbeitshilfe.
+        </p>
+        <label for="matrixHighlight">Zeile und Spalte hervorheben</label>
+        <div class="inline-row">
+            <select id="matrixHighlight" class="search-bar filter-select">
+                <option value="">– keine –</option>
+                {% for klasse in lagerklassen %}
+                <option value="{{ klasse }}">{{ klasse }}</option>
+                {% endfor %}
+            </select>
+        </div>
     </div>
     <div class="table-responsive">
         <table class="data-table matrix-table" id="lgkMatrix">
@@ -271,27 +320,31 @@
             </tbody>
         </table>
     </div>
-    <p class="text-xs text-light mt-2">
-        Legende: <strong>+</strong> Zusammenlagerung erlaubt ·
-        <strong>−</strong> Separatlagerung erforderlich ·
-        <strong>1–8</strong> eingeschränkt erlaubt, siehe Erläuterung.
-    </p>
+    <div class="card-pad">
+        <p class="text-xs text-light">
+            Legende: <strong>+</strong> Zusammenlagerung erlaubt ·
+            <strong>−</strong> Separatlagerung erforderlich ·
+            <strong>1–8</strong> eingeschränkt erlaubt, siehe Erläuterung.
+        </p>
+    </div>
 </div>
 
 <div class="content-card">
-    <div class="section-header">
-        <i class="fa-solid fa-list-ol icon-primary" aria-hidden="true"></i>
-        <h3>Erläuterungen 1–8</h3>
+    <div class="card-pad">
+        <div class="section-header">
+            <i class="fa-solid fa-list-ol icon-primary" aria-hidden="true"></i>
+            <h3>Erläuterungen 1–8</h3>
+        </div>
+        {% for nr, text in erlaeuterungen.items() %}
+        <details class="erlaeuterung" id="erlaeuterung-{{ nr }}">
+            <summary>
+                <span class="badge badge-warning">{{ nr }}</span>
+                {{ erlaeuterung_titel[nr] }}
+            </summary>
+            <p>{{ text }}</p>
+        </details>
+        {% endfor %}
     </div>
-    {% for nr, text in erlaeuterungen.items() %}
-    <details class="erlaeuterung" id="erlaeuterung-{{ nr }}">
-        <summary>
-            <span class="badge badge-warning">{{ nr }}</span>
-            {{ erlaeuterung_titel[nr] }}
-        </summary>
-        <p>{{ text }}</p>
-    </details>
-    {% endfor %}
 </div>
 
 <script>

@@ -118,7 +118,7 @@ def handle_csrf_error(e):
 # (base.html: ?v={{ APP_VERSION }}). Nach Änderungen an style.css muss diese
 # Zahl hochgezählt werden, sonst liefern die Browser weiter die alte Fassung
 # aus ihrem Cache und die Änderung wirkt beim Nutzer nicht.
-APP_VERSION = "2.6.7"
+APP_VERSION = "2.6.8"
 
 # Obergrenze der Trefferliste in /suche. Eine breite Suche ("e") würde sonst
 # wieder tausende Zeilen rendern - genau der Fall, den die Standortansicht
@@ -1933,11 +1933,18 @@ def standort(unterbereich_id):
     # Lagerabschnitte mit einer Mengenschwellen-Überschreitung (TRGS 510). Einmal
     # für die ganze Liste bestimmt und als Menge der IDs übergeben - je Zeile
     # nachzurechnen wäre derselbe Aufwand, nur N-mal (wie bei trgs_warnings).
-    mengen_auffaellig = {b['unterbereich_id']
-                         for b in mengenschwellen.alle_befunde(gefahrstoffe)}
+    # Die Befunde selbst braucht der Hinweis über der Tabelle für seine Zahl.
+    mengen_befunde = mengenschwellen.alle_befunde(gefahrstoffe)
+    mengen_auffaellig = {b['unterbereich_id'] for b in mengen_befunde}
 
     # Zusammenlagerung ebenfalls einmal für die ganze Liste statt je Zeile.
     trgs_warnungen = trgs_warnungen_fuer(gefahrstoffe)
+    # Für den Hinweis: Führt genau ein Lagerabschnitt zu den Konflikten, kann
+    # der Link direkt dorthin zeigen. Bei mehreren bleibt die Auswahl offen.
+    trgs_abschnitte = {stoff.unterbereich_id for stoff in gefahrstoffe
+                       if stoff.id in trgs_warnungen and stoff.unterbereich_id}
+    trgs_abschnitt = (next(iter(trgs_abschnitte))
+                      if len(trgs_abschnitte) == 1 else None)
 
     # Für den nächsten Aufruf von / merken (Spec, Q7). Sitzung, kein Cookie.
     session['letzter_standort'] = unterbereich.id
@@ -1951,7 +1958,9 @@ def standort(unterbereich_id):
                            sdb_stufen=sdb_stufen,
                            stats_locations=stats_locations,
                            mengen_auffaellig=mengen_auffaellig,
+                           mengen_befunde_anzahl=len(mengen_befunde),
                            trgs_warnungen=trgs_warnungen,
+                           trgs_abschnitt=trgs_abschnitt,
                            # Die Kacheln brauchen denselben Ausschnitt wie die
                            # Tabelle - die Adresse trägt ihn jetzt ausdrücklich.
                            kacheln_url=url_for('index_kacheln',

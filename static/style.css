@@ -1126,6 +1126,10 @@ h4 { font-size: var(--fs-h4); }
     box-shadow: none;
 }
 
+/* Innenabstand fuer Inhaltskarten ohne Tabelle. Tabellen bleiben flush,
+   damit Kopf und Zeilen bis an die Kante laufen. */
+.card-pad { padding: 1rem 1.25rem; }
+
 /* Kennzahlkachel in der Fristenliste */
 .cell-tile { flex: 1; min-width: 180px; padding: 1rem 1.25rem; }
 
@@ -3175,31 +3179,187 @@ footer i { color: var(--primary-ink); }
 .import-zuordnung .table-responsive { margin-top: 0.5rem; }
 
 /* ============================================================
-   REGISTERZEILE FUER VERWANDTE SEITEN
+   TRGS 510 – ABSCHNITTSIDENTITAET
    ============================================================ */
-/* Links statt Radioknoepfe: hier werden Seiten gewechselt, nicht ein
-   Formularzustand. Die aktive Seite traegt aria-current="page". */
-.page-tabs {
+/* Kopf und Register der beiden TRGS-510-Seiten liegen in einem Band. Der
+   Abschnitt traegt Teal, nicht Ocker: Ocker ist die Farbe der Fristen. Rot,
+   Ocker und Gruen bleiben den Schweregraden vorbehalten. */
+.section-band {
+    background: var(--accent-light);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--on-accent);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+}
+.section-kicker {
     display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.35rem;
+    color: var(--on-accent);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+.section-kicker::before {
+    content: "";
+    width: 1.5rem;
+    height: 2px;
+    background: var(--accent-hover);
+}
+.section-band .content-header { margin-bottom: 0.75rem; }
+.section-band .content-header h1 { margin: 0; }
+.section-subline {
+    margin: 0.2rem 0 0;
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+}
+
+/* Zwei Ansichten eines Werkzeugs: ein gemeinsames Feld, das aktive Segment
+   gefuellt. Links statt Radioknoepfe, weil Seiten gewechselt werden. */
+.section-tabs {
+    display: inline-flex;
     flex-wrap: wrap;
     gap: 0.25rem;
-    margin-bottom: 1rem;
-    border-bottom: 1px solid var(--border);
+    padding: 0.25rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
 }
-.page-tabs a {
-    padding: 0.5rem 0.9rem;
-    margin-bottom: -1px;
-    border-bottom: 2px solid transparent;
+.section-tabs a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: var(--radius-sm);
     color: var(--text-muted);
     font-size: var(--fs-sm);
     font-weight: 600;
     text-decoration: none;
+    transition: background var(--transition), color var(--transition);
 }
-.page-tabs a:hover { color: var(--primary-ink); }
-.page-tabs a[aria-current="page"] {
+.section-tabs a:hover { color: var(--on-accent); }
+.section-tabs a[aria-current="page"] {
+    background: var(--accent-light);
+    color: var(--on-accent);
+}
+.section-tabs .tab-count {
+    min-width: 1.25rem;
+    padding: 0.05rem 0.35rem;
+    border-radius: var(--radius-full);
+    background: var(--accent-hover);
+    color: var(--on-solid);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    text-align: center;
+}
+
+/* Statuszeile ueber den Kacheln: der eine Satz, der die Lage zusammenfasst. */
+.section-status {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--border-strong);
+    border-radius: var(--radius);
+    font-size: var(--fs-sm);
+}
+.section-status > i { flex-shrink: 0; }
+.section-status-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-left: auto;
+}
+.section-status-links a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+}
+.section-status--danger  { border-left-color: var(--on-danger);  background: var(--danger-light);  color: var(--on-danger); }
+.section-status--warning { border-left-color: var(--on-warning); background: var(--warning-light); color: var(--on-warning); }
+.section-status--ok      { border-left-color: var(--on-success); background: var(--success-light); color: var(--on-success); }
+
+/* Statuskacheln: die linke Kante traegt den Schweregrad, die Zahl steht
+   gross darueber. Eine Null bleibt neutral, damit nicht vier farbige Nullen
+   wie vier offene Probleme aussehen. */
+.status-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    border-left: 3px solid var(--border-strong);
+}
+.status-tile--danger  { border-left-color: var(--on-danger); }
+.status-tile--warning { border-left-color: var(--on-warning); }
+.status-tile--success { border-left-color: var(--on-success); }
+.status-tile--primary { border-left-color: var(--primary-ink); }
+.status-tile.is-zero  { border-left-color: var(--border-strong); }
+.status-tile.is-zero .tile-value { color: var(--text-light); }
+.status-tile-head {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.status-tile .tile-value { font-size: var(--fs-xl); line-height: 1; }
+.status-tile-note { color: var(--text-light); font-size: var(--fs-xs); }
+
+/* Legende der Schweregrade. Farbe allein reicht nicht - jeder Punkt hat
+   seinen Text. */
+.severity-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin-bottom: 0.75rem;
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
+}
+.severity-dot {
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-right: 0.35rem;
+    border-radius: var(--radius-full);
+}
+.severity-dot--danger  { background: var(--on-danger); }
+.severity-dot--warning { background: var(--on-warning); }
+.severity-dot--ok      { background: var(--on-success); }
+
+/* Methodenhinweis: zugeklappt, damit er die Arbeitsliste nicht ueberlagert.
+   Gleiches Dreieck wie .import-zuordnung. */
+.method-note {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-card);
+}
+.method-note > summary {
+    list-style: none;
+    cursor: pointer;
+    font-size: var(--fs-sm);
+    font-weight: 600;
     color: var(--primary-ink);
-    border-bottom-color: var(--primary);
 }
+.method-note > summary::-webkit-details-marker { display: none; }
+.method-note > summary::before { content: "\25B8\00A0\00A0"; }
+.method-note[open] > summary::before { content: "\25BE\00A0\00A0"; }
+.method-note[open] > summary { margin-bottom: 0.5rem; }
+
+/* Befundzeile: die linke Kante der ersten Zelle traegt den Schweregrad.
+   Die 3 px gleicht das reduzierte linke Polster aus, damit der Text steht. */
+.mengen-row > td:first-child { border-left: 3px solid transparent; padding-left: 1.35rem; }
+.mengen-row.is-zusatz > td:first-child     { border-left-color: var(--on-danger); }
+.mengen-row.is-kleinmenge > td:first-child { border-left-color: var(--on-warning); }
+.mengen-row.is-gesamt > td:first-child     { border-left-color: var(--on-warning); }
 
 /* ============================================================
    ZUSAMMENLAGERUNG (TRGS 510)

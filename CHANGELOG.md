@@ -2,6 +2,21 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+### v3.52 – Mengenschwellen optisch als TRGS-510-Bereich (Dezember 2026, APP_VERSION 2.6.8)
+
+* **Abschnittsidentität:** Mengenschwellen und Zusammenlagerung tragen ein
+  Teal-Band mit Kicker „TRGS 510 · Lagerung" und ein gemeinsames Register
+  (Segmented Tabs mit Symbolen und Zähler). Ocker bleibt den Schweregraden
+  vorbehalten.
+* **Schweregrad auf einen Blick:** Statuszeile („Handlungsbedarf: …"), Kacheln
+  mit farbiger linker Kante und neutralen Nullen, Statuskanten in den
+  Tabellenzeilen, Legende und zugeklappter Methodenhinweis.
+* **Einstieg aus der Standortansicht:** Bei Befunden steht über der Tabelle ein
+  TRGS-510-Hinweis mit der Zahl der Mengen-Befunde und
+  Zusammenlagerungskonflikte und Links in beide Seiten.
+* **APP_VERSION 2.6.8** wegen `style.css`; keine Datenänderung.
+  **441 Tests grün**, 3 neu.
+
 ### v3.51 – Zusammenlagerung nach TRGS 510 (Dezember 2026, APP_VERSION 2.6.7)
 
 * **Neu: Seite _Zusammenlagerung_ als Registerkarte neben den Mengenschwellen.**

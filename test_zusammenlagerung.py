@@ -141,6 +141,18 @@ class TestSeiteUndValidierung(unittest.TestCase):
                 Gefahrstoff(name='Aceton', lagerklasse='3',
                             unterbereich_id=raum.id, user_id=admin.id,
                             is_approved=True, menge=10, mengeneinheit='L'),
+                # Ueber der Kleinmenge fuer H226 (100 kg) - erzeugt einen
+                # Mengenschwellen-Befund fuer die Statusdarstellung.
+                Gefahrstoff(name='Loesungsmittel', lagerklasse='3',
+                            h_saetze='H226', unterbereich_id=raum.id,
+                            user_id=admin.id, is_approved=True,
+                            menge=150, mengeneinheit='kg'),
+                # Ueber der Zusatzschwelle fuer H225 (200 kg) - erzeugt die
+                # schwerere Stufe fuer die Statuszeile.
+                Gefahrstoff(name='Reinigungsalkohol', lagerklasse='3',
+                            h_saetze='H225', unterbereich_id=raum.id,
+                            user_id=admin.id, is_approved=True,
+                            menge=250, mengeneinheit='kg'),
                 Gefahrstoff(name='Nitrat', lagerklasse='5.1A',
                             unterbereich_id=raum.id, user_id=admin.id,
                             is_approved=True),
@@ -161,6 +173,7 @@ class TestSeiteUndValidierung(unittest.TestCase):
             db.session.commit()
 
             self.raum_id = raum.id
+            self.schrank_id = schrank.id
             self.fremd_id = fremdraum.id
             self.aceton_id = (Gefahrstoff.query
                               .filter_by(name='Aceton').one().id)
@@ -188,11 +201,37 @@ class TestSeiteUndValidierung(unittest.TestCase):
         self.assertIn('/zusammenlagerung', html)
         self.assertIn('Zusammenlagerung', html)
 
+    def test_abschnittsidentitaet_und_schweregrade(self):
+        html = self._seite('/mengenschwellen')
+        self.assertIn('section-band', html)
+        self.assertIn('TRGS 510 · Lagerung', html)
+        self.assertIn('section-tabs', html)
+        self.assertIn('page-icon-accent', html)
+        self.assertIn('section-status--danger', html)
+        self.assertIn('mengen-row is-zusatz', html)
+        self.assertIn('mengen-row is-kleinmenge', html)
+        self.assertIn('severity-legend', html)
+        self.assertIn('method-note', html)
+
+    def test_uebersicht_zeigt_den_trgs_hinweis(self):
+        html = self._seite(f'/standort/{self.raum_id}')
+        self.assertIn('TRGS 510 prüfen', html)
+        self.assertIn('/mengenschwellen', html)
+        self.assertIn(f'/zusammenlagerung?unterbereich_id={self.raum_id}', html)
+
+    def test_uebersicht_ohne_befunde_zeigt_keinen_hinweis(self):
+        html = self._seite(f'/standort/{self.schrank_id}')
+        self.assertNotIn('TRGS 510 prüfen', html)
+
     def test_matrix_und_erlaeuterungen_werden_gerendert(self):
         html = self._seite('/zusammenlagerung')
         self.assertIn('id="lgkMatrix"', html)
         self.assertIn('Tabelle 12', html)
         self.assertIn('id="erlaeuterung-4"', html)
+        # Derselbe Abschnittskopf wie auf den Mengenschwellen.
+        self.assertIn('section-band', html)
+        self.assertIn('section-tabs', html)
+        self.assertIn('TRGS 510 · Lagerung', html)
         # Alle 24 Klassen stehen als Spalten in der Matrix.
         for klasse in trgs510.LAGERKLASSEN:
             self.assertIn(f'>{klasse}</th>', html)

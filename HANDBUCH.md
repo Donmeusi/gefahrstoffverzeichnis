@@ -1,6 +1,6 @@
 # 📘 Benutzerhandbuch: Gefahrstoffverzeichnis
 
-**Version 3.51 · Stand 8. Dezember 2026**
+**Version 3.52 · Stand 8. Dezember 2026**
 
 Willkommen im Gefahrstoffverzeichnis. Diese Anwendung verwaltet Gefahrstoffe,
 ihre Lagerorte, Sicherheitsdatenblätter und Betriebsanweisungen — und sie
@@ -129,6 +129,9 @@ führen zwei Knöpfe weiter: **Stoff suchen** und **Verzeichnis drucken**.
   Tabellenansicht lassen sich über **Spalten** einzelne Spalten ausblenden; der
   Name bleibt immer sichtbar.
 * **Export:** Die Ansicht des Standorts als Excel-Tabelle oder PDF.
+* **TRGS-510-Hinweis:** Liegen im Standort Befunde vor, steht über der Tabelle
+  ein Hinweis mit der Zahl der Mengen-Befunde und Zusammenlagerungskonflikte;
+  die Links führen in die beiden TRGS-510-Seiten.
 * **Inventur:** Der Knopf **Inventur** in der Kopfzeile öffnet die
   Schnell-Inventur des angezeigten Standorts (Abschnitt 5.4). Nach dem
   Speichern und über **Zurück** geht es wieder in diese Ansicht.
@@ -548,6 +551,14 @@ wo die Menge entsteht:
 
 ### 9.5 Zusammenlagerung (TRGS 510)
 
+Seit v3.52 tragen beide TRGS-510-Seiten denselben Kopf: ein Teal-Band mit dem
+Kicker **TRGS 510 · Lagerung**, einen gemeinsamen Titelbereich und ein Register
+für den Wechsel zwischen **Mengenschwellen** und **Zusammenlagerung**. Auf den
+Mengenschwellen fasst eine Statuszeile die Lage zusammen („Handlungsbedarf: …"
+oder „Kein Handlungsbedarf"); die linke Kante der Kacheln und Tabellenzeilen
+zeigt den Schweregrad, eine Legende erklärt die Farben. Der Methodenhinweis ist
+zugeklappt und öffnet sich auf Klick.
+
 Die Registerkarte **Zusammenlagerung** beantwortet die zweite Frage der
 TRGS 510: Nicht nur die Menge, sondern auch die **Kombination der
 Lagerklassen** entscheidet, ob Stoffe im selben Lagerabschnitt stehen dürfen.
@@ -946,8 +957,9 @@ Diese Anwendung wird laufend weiterentwickelt. Die vollständige Änderungsliste
 steht in `CHANGELOG.md`; die Datenschutz-Dokumentation in
 `DATENSCHUTZ_UND_TOM.md`.
 
-**Die wichtigsten Schritte bis Version 3.51:**
+**Die wichtigsten Schritte bis Version 3.52:**
 
+* **v3.52** — *Aussehen:* Mengenschwellen und Zusammenlagerung als eigener TRGS-510-Bereich (Band, Kicker, Register, Statuszeile, Legende); Hinweis in der Standortansicht
 * **v3.51** — *Neu:* Zusammenlagerung nach TRGS 510: vollständige Tabelle 12 mit Erläuterungen, Prüfung je Lagerabschnitt und Lagerklassen-Validierung
 * **v3.50** — *Neu:* Knopf „Inventur" in der Standortansicht, mit Rückweg in die Übersicht nach dem Speichern
 * **v3.49** — Gelöschte Gefahrstoffe lassen sich aus der Systemhistorie wiederherstellen; Sicherheitsprüfung der Skripte ohne offenen Befund
