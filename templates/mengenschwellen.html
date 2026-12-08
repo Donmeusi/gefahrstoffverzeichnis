@@ -48,6 +48,9 @@
         {{ befunde_gesamt }} {{ 'Befund' if befunde_gesamt == 1 else 'Befunde' }}
         in {{ uebersicht.abschnitte }} {{ 'Lagerabschnitt' if uebersicht.abschnitte == 1 else 'Lagerabschnitten' }}
     </span>
+    <span class="section-status-links">
+        <a href="#massnahmen">Maßnahmen</a>
+    </span>
 </div>
 {% else %}
 <div class="section-status section-status--ok">
@@ -94,6 +97,52 @@
         <span class="status-tile-note">{{ uebersicht.ohne_menge }} Stoff(e) ohne rechenbare Menge</span>
         {% else %}
         <span class="status-tile-note">Standorte mit Befund</span>
+        {% endif %}
+    </div>
+</div>
+
+{# Die drei Stufen erklaeren, was die Zahlen bedeuten. Sie stehen offen -
+   ohne diese Einordnung sind "Kleinmenge" und "Zusatzschwelle" zwei
+   Fachbegriffe ohne Handlung. #}
+<div class="content-card mb-4">
+    <div class="card-pad">
+        <div class="section-header">
+            <i class="fa-solid fa-circle-info icon-primary" aria-hidden="true"></i>
+            <h3>Was bedeuten die Stufen?</h3>
+        </div>
+        <div class="stufen-grid">
+            <div class="stufe stufe--warning">
+                <div class="stufe-head">
+                    <span class="severity-dot severity-dot--warning" aria-hidden="true"></span>
+                    Kleinmenge überschritten
+                </div>
+                <p>Die Menge liegt über der Kleinmenge. Ab hier ist die Lagerung
+                   nur noch im Lager zulässig (TRGS 510 Abschnitt 5).</p>
+            </div>
+            <div class="stufe stufe--danger">
+                <div class="stufe-head">
+                    <span class="severity-dot severity-dot--danger" aria-hidden="true"></span>
+                    Zusatzmaßnahmen erreicht
+                </div>
+                <p>Die Zusatzschwelle ist erreicht. Zusätzlich zu Abschnitt 5
+                   greifen besondere Schutzmaßnahmen – z. B. Brandschutz,
+                   Alarmierung und Zugangsbeschränkung.</p>
+            </div>
+            <div class="stufe stufe--warning">
+                <div class="stufe-head">
+                    <span class="severity-dot severity-dot--warning" aria-hidden="true"></span>
+                    Gesamtmenge über {{ gesamtgrenze|int }} kg
+                </div>
+                <p>Die Summe aller Kleinmengen im geprüften Lagerabschnitt liegt
+                   über {{ gesamtgrenze|int }} kg. Die TRGS bezieht die Grenze auf
+                   den Brandabschnitt. Auch dann ist die Lagerung nur noch im
+                   Lager zulässig.</p>
+            </div>
+        </div>
+        {% if eintraege %}
+        <p class="text-sm text-muted mt-2">
+            Was konkret zu tun ist: <a href="#massnahmen">zu den Maßnahmen</a>.
+        </p>
         {% endif %}
     </div>
 </div>
@@ -180,9 +229,14 @@
                     {% endif %}
                 </td>
                 <td class="cell-right">
-                    <a href="{{ e.objekt_link }}" class="btn btn-outline btn-sm" aria-label="Lagerabschnitt öffnen">
-                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i><span class="d-none-mobile"> Öffnen</span>
-                    </a>
+                    <div class="stack-xs">
+                        <a href="{{ e.objekt_link }}" class="btn btn-outline btn-sm" aria-label="Lagerabschnitt öffnen">
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i><span class="d-none-mobile"> Öffnen</span>
+                        </a>
+                        <a href="#massnahmen" class="massnahme-link">
+                            <i class="fa-solid fa-list-check" aria-hidden="true"></i> Maßnahmen
+                        </a>
+                    </div>
                 </td>
             </tr>
             {% else %}
@@ -200,6 +254,44 @@
     </table>
     </div>
 </div>
+
+{% if massnahmen %}
+{# Maßnahmen stehen unter der Arbeitsliste: erst sehen, was zu tun ist,
+   dann nachlesen, wie. Die Karten decken nur die Gruppen ab, die in den
+   Befunden vorkommen. #}
+<section id="massnahmen" class="massnahmen-section" aria-labelledby="massnahmen-titel">
+    <div class="section-header">
+        <i class="fa-solid fa-list-check icon-primary" aria-hidden="true"></i>
+        <h3 id="massnahmen-titel">Maßnahmen bei Überschreitung</h3>
+    </div>
+    <p class="text-sm text-muted mb-4">
+        Die folgenden Punkte sind eine Arbeitshilfe aus der TRGS 510. Maßgeblich
+        sind die Gefährdungsbeurteilung, das Sicherheitsdatenblatt und die
+        örtlichen Gegebenheiten. Die Abschnittsnummern führen zum amtlichen Text.
+    </p>
+    <div class="massnahmen-grid">
+        {% for m in massnahmen %}
+        <article class="content-card massnahme-card massnahme-card--{{ m.gruppe }}" id="massnahmen-{{ m.gruppe }}">
+            <div class="card-pad">
+                <div class="massnahme-head">
+                    <span class="massnahme-icon" aria-hidden="true">
+                        <i class="fa-solid {{ m.icon }}"></i>
+                    </span>
+                    <h4>{{ m.titel }}</h4>
+                </div>
+                <p class="massnahme-einfuehrung">{{ m.einfuehrung }}</p>
+                <ul class="massnahme-list">
+                    {% for punkt in m.punkte %}
+                    <li>{{ punkt }}</li>
+                    {% endfor %}
+                </ul>
+                <p class="massnahme-quelle">{{ m.quelle }}</p>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
 
 <script>
 function filterTable() {

@@ -213,6 +213,17 @@ class TestSeiteUndValidierung(unittest.TestCase):
         self.assertIn('severity-legend', html)
         self.assertIn('method-note', html)
 
+    def test_mengenschwellen_erklaeren_stufen_und_massnahmen(self):
+        html = self._seite('/mengenschwellen')
+        self.assertIn('Was bedeuten die Stufen?', html)
+        self.assertIn('Maßnahmen bei Überschreitung', html)
+        self.assertIn('Allgemeine Maßnahmen im Lager', html)
+        self.assertIn('Entzündbare Flüssigkeiten', html)
+        self.assertIn('massnahme-card--entzfluessig', html)
+        self.assertIn('TRGS 510 Abschnitt 5', html)
+        # Aus der Arbeitsliste führt ein Link zu den Maßnahmen.
+        self.assertIn('href="#massnahmen"', html)
+
     def test_uebersicht_zeigt_den_trgs_hinweis(self):
         html = self._seite(f'/standort/{self.raum_id}')
         self.assertIn('TRGS 510 prüfen', html)

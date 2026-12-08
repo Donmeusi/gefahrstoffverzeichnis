@@ -3361,6 +3361,123 @@ footer i { color: var(--primary-ink); }
 .mengen-row.is-kleinmenge > td:first-child { border-left-color: var(--on-warning); }
 .mengen-row.is-gesamt > td:first-child     { border-left-color: var(--on-warning); }
 
+/* Stufen-Erklaerung: drei kurze Absaetze mit derselben Kante wie die
+   Befunde. Sie stehen offen, weil "Kleinmenge" und "Zusatzschwelle" ohne
+   Einordnung zwei Fachbegriffe bleiben. */
+.stufen-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+}
+.stufe {
+    border-left: 3px solid var(--border-strong);
+    padding-left: 0.75rem;
+}
+.stufe--warning { border-left-color: var(--on-warning); }
+.stufe--danger  { border-left-color: var(--on-danger); }
+.stufe-head {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+}
+.stufe-head .severity-dot { margin-right: 0; }
+.stufe p {
+    margin: 0.35rem 0 0;
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+}
+
+/* Massnahmen-Karten unter der Arbeitsliste. Die linke Kante traegt die
+   Stoffgruppe, nicht den Schweregrad - in einer Karte stehen mehrere Punkte
+   mit unterschiedlichem Gewicht. */
+.massnahmen-section {
+    margin-top: 1.5rem;
+    /* Der Sprungmarken-Link aus der Tabelle soll die Ueberschrift zeigen und
+       nicht unter der festen Navigationsleiste verschwinden. */
+    scroll-margin-top: 5.5rem;
+}
+.massnahmen-grid {
+    display: grid;
+    /* min(100%, 320px): auf schmalen Bildschirmen eine Spalte ohne Ueberlauf,
+       auf grossen drei statt vier - die Maßnahmentexte brauchen die Breite. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: 1rem;
+}
+.massnahme-card { border-left: 3px solid var(--border-strong); }
+.massnahme-card--allgemein    { border-left-color: var(--primary-ink); }
+.massnahme-card--entzfluessig { border-left-color: var(--on-danger); }
+.massnahme-card--brandschutz  { border-left-color: var(--on-warning); }
+.massnahme-card--oxidierend   { border-left-color: var(--on-warning); }
+.massnahme-card--akut_toxisch { border-left-color: var(--on-danger); }
+.massnahme-card--cmr          { border-left-color: var(--on-danger); }
+.massnahme-card--gase         { border-left-color: var(--primary-ink); }
+.massnahme-card--aerosole     { border-left-color: var(--on-warning); }
+.massnahme-card--spezial      { border-left-color: var(--on-warning); }
+.massnahme-card--gesamt       { border-left-color: var(--on-warning); }
+.massnahme-head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+}
+.massnahme-head h4 { margin: 0; font-size: var(--fs-base); }
+.massnahme-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    color: var(--primary-ink);
+}
+.massnahme-einfuehrung {
+    margin: 0 0 0.75rem;
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+}
+.massnahme-list {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.massnahme-list li {
+    position: relative;
+    padding-left: 1.4rem;
+    font-size: var(--fs-sm);
+    line-height: 1.45;
+}
+.massnahme-list li::before {
+    content: "\2713";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--on-success);
+    font-weight: 700;
+}
+.massnahme-quelle {
+    margin: 0.75rem 0 0;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-light);
+    font-size: var(--fs-xs);
+}
+.massnahme-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--primary-ink);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    text-decoration: none;
+}
+.massnahme-link:hover { text-decoration: underline; }
+
 /* ============================================================
    ZUSAMMENLAGERUNG (TRGS 510)
    ============================================================ */

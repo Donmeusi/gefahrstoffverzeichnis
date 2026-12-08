@@ -2,6 +2,18 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+### v3.53 – Erklärungen und Maßnahmen zu den Mengenschwellen (Dezember 2026, APP_VERSION 2.6.10)
+
+* **Neu: „Was bedeuten die Stufen?"** – drei kurze Erklärungen zu Kleinmenge,
+  Zusatzschwelle und Gesamtmenge, direkt unter den Kennzahlen.
+* **Neu: Maßnahmenkarten** unter der Arbeitsliste: allgemeine Maßnahmen im
+  Lager (TRGS 510 Abschnitt 5) und je vorkommender Stoffgruppe die konkreten
+  Punkte aus den Abschnitten 6–12, mit Abschnittsnummern und Quellenangabe.
+* **Verbindung zur Liste:** Statuszeile und jede Befundzeile führen über
+  „Maßnahmen" direkt zu den Karten; fehlende Gruppen erzeugen keine leere Karte.
+* **Keine Datenänderung.** APP_VERSION 2.6.10 wegen `style.css`;
+  **444 Tests grün**, 3 neu.
+
 ### v3.52 – Mengenschwellen optisch als TRGS-510-Bereich (Dezember 2026, APP_VERSION 2.6.8)
 
 * **Abschnittsidentität:** Mengenschwellen und Zusammenlagerung tragen ein

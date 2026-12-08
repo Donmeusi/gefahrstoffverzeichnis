@@ -1,6 +1,6 @@
 # 📘 Benutzerhandbuch: Gefahrstoffverzeichnis
 
-**Version 3.52 · Stand 8. Dezember 2026**
+**Version 3.53 · Stand 8. Dezember 2026**
 
 Willkommen im Gefahrstoffverzeichnis. Diese Anwendung verwaltet Gefahrstoffe,
 ihre Lagerorte, Sicherheitsdatenblätter und Betriebsanweisungen — und sie
@@ -609,6 +609,31 @@ und normalisiert die Schreibweise („8a" wird zu „8A").
   Fassung 16.02.2021; die Matrix wurde am 08.12.2026 gegen die amtliche
   BAuA-PDF abgeglichen. Maßgeblich bleibt die jeweils geltende Fassung.
 
+### 9.6 Erklärungen und Maßnahmen auf der Seite
+
+Unter den Kennzahlen erklärt **Was bedeuten die Stufen?** die drei Stufen in
+kurzen Absätzen: Kleinmenge, Zusatzschwelle und Gesamtmenge. Damit stehen die
+Fachbegriffe nicht mehr allein neben der Zahl.
+
+Unter der Arbeitsliste stehen die **Maßnahmenkarten**. Sie erscheinen nur für
+die Stoffgruppen, die in den aktuellen Befunden vorkommen:
+
+* **Allgemeine Maßnahmen im Lager** (TRGS 510 Abschnitt 5): Zugang und
+  Unterweisung, Lagerordnung, Kennzeichnung, standsichere Lagerung,
+  Beleuchtung/Belüftung, Notfall-Ausrüstung, Alarmierung und Fluchtwege,
+  PSA/Hygiene/Erste Hilfe, Kontrollen.
+* **Stoffartspezifische Karten** für entzündbare Flüssigkeiten (Abschnitt 12),
+  oxidierende Stoffe (9), akut toxische Stoffe (8), CMR- und
+  zielorgantoxische Stoffe (7), Gase unter Druck (10), Druckgaskartuschen und
+  Aerosole (11), Brandschutz (6), besondere Gefahrstoffe (6/7) sowie die
+  Gesamtmenge im Brandabschnitt.
+
+Statuszeile und jede Befundzeile führen über **Maßnahmen** direkt zu den
+Karten. Die Abschnittsnummern in den Punkten ermöglichen das Nachlesen im
+amtlichen Text. Die Karten sind eine **Arbeitshilfe**; maßgeblich bleiben
+Gefährdungsbeurteilung, Sicherheitsdatenblatt und die örtlichen Gegebenheiten.
+Die App prüft die Einhaltung der Maßnahmen nicht.
+
 ## 10. Suche, Filter und Exporte
 
 * **Suche in der Standortansicht**: Name, CAS-Nummer, H-Sätze — nur in den
@@ -957,8 +982,9 @@ Diese Anwendung wird laufend weiterentwickelt. Die vollständige Änderungsliste
 steht in `CHANGELOG.md`; die Datenschutz-Dokumentation in
 `DATENSCHUTZ_UND_TOM.md`.
 
-**Die wichtigsten Schritte bis Version 3.52:**
+**Die wichtigsten Schritte bis Version 3.53:**
 
+* **v3.53** — *Neu:* Erklärungen zu den drei Stufen und Maßnahmenkarten zu den Mengenschwellen (allgemein und je Stoffgruppe)
 * **v3.52** — *Aussehen:* Mengenschwellen und Zusammenlagerung als eigener TRGS-510-Bereich (Band, Kicker, Register, Statuszeile, Legende); Hinweis in der Standortansicht
 * **v3.51** — *Neu:* Zusammenlagerung nach TRGS 510: vollständige Tabelle 12 mit Erläuterungen, Prüfung je Lagerabschnitt und Lagerklassen-Validierung
 * **v3.50** — *Neu:* Knopf „Inventur" in der Standortansicht, mit Rückweg in die Übersicht nach dem Speichern

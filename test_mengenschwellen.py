@@ -139,6 +139,30 @@ class TestPruefeUnterbereich(unittest.TestCase):
         gesamt = [b for b in befunde if b['status'] == 'gesamt']
         self.assertEqual(len(gesamt), 1)
         self.assertEqual(gesamt[0]['kleinmenge_kg'], 1500.0)
+        self.assertEqual(gesamt[0]['massnahmen_gruppen'], ('gesamt',))
+
+    def test_jede_regel_hat_eine_massnahmengruppe(self):
+        # Keine Schwelle darf ohne Maßnahmenkarte in der Oberfläche landen.
+        for regel in mengenschwellen.SCHWELLEN:
+            self.assertIn(regel['gruppe'],
+                          mengenschwellen.MASSNAHMEN_JE_REGEL)
+            for gruppe in mengenschwellen.MASSNAHMEN_JE_REGEL[regel['gruppe']]:
+                self.assertIn(gruppe, mengenschwellen.MASSNAHMEN)
+
+    def test_massnahmengruppen_der_befunde(self):
+        h226 = mengenschwellen.pruefe_unterbereich(
+            [stoff('Xylol', 150, 'kg', 'H226', '3')])[0]
+        self.assertEqual(h226['massnahmen_gruppen'], ('entzfluessig',))
+
+        h271 = mengenschwellen.pruefe_unterbereich(
+            [stoff('Nitrat', 3, 'kg', 'H271', '5.1A')])[0]
+        self.assertEqual(h271['massnahmen_gruppen'], ('oxidierend',))
+
+        # Akut toxisches Gas: Abschnitt 8 und Abschnitt 10 gelten beide.
+        gas = mengenschwellen.pruefe_unterbereich(
+            [stoff('Chlorgas', 2, 'kg', 'H330, H280', '2A')])[0]
+        self.assertEqual(gas['massnahmen_gruppen'],
+                         ('akut_toxisch', 'gase'))
 
     def test_geloeschte_stoffe_zaehlen_nicht(self):
         befunde = mengenschwellen.pruefe_unterbereich([

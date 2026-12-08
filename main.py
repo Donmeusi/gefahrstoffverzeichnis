@@ -118,7 +118,7 @@ def handle_csrf_error(e):
 # (base.html: ?v={{ APP_VERSION }}). Nach Änderungen an style.css muss diese
 # Zahl hochgezählt werden, sonst liefern die Browser weiter die alte Fassung
 # aus ihrem Cache und die Änderung wirkt beim Nutzer nicht.
-APP_VERSION = "2.6.8"
+APP_VERSION = "2.6.10"
 
 # Obergrenze der Trefferliste in /suche. Eine breite Suche ("e") würde sonst
 # wieder tausende Zeilen rendern - genau der Fall, den die Standortansicht
@@ -1433,6 +1433,7 @@ def mengenschwellen_liste():
             'ohne_menge': befund.get('ohne_menge', []),
             'hinweis': befund.get('hinweis'),
             'quelle': befund['quelle'],
+            'massnahmen_gruppen': befund.get('massnahmen_gruppen', ()),
         })
     return eintraege
 
@@ -2165,9 +2166,29 @@ def mengenschwellen_seite():
         'abschnitte':    len(set(e['objekt'] for e in eintraege)),
         'ohne_menge':    mengenschwellen.stoffe_ohne_menge(get_gefahrstoff_query().all()),
     }
+
+    # Maßnahmen nur zu den Gruppen, die in den Befunden tatsächlich vorkommen.
+    # "allgemein" (Abschnitt 5) gilt bei jeder Überschreitung; die übrigen
+    # Karten kommen aus der Zuordnung in mengenschwellen.py.
+    massnahmen = []
+    if eintraege:
+        vorhanden = []
+        for eintrag in eintraege:
+            for gruppe in eintrag.get('massnahmen_gruppen', ()):
+                if gruppe not in vorhanden:
+                    vorhanden.append(gruppe)
+        reihenfolge = ('allgemein', 'entzfluessig', 'oxidierend',
+                       'akut_toxisch', 'gase', 'aerosole', 'cmr',
+                       'spezial', 'brandschutz', 'gesamt')
+        for gruppe in reihenfolge:
+            if gruppe == 'allgemein' or gruppe in vorhanden:
+                massnahmen.append({'gruppe': gruppe,
+                                   **mengenschwellen.MASSNAHMEN[gruppe]})
+
     return render_template('mengenschwellen.html', eintraege=eintraege,
                            uebersicht=uebersicht,
-                           gesamtgrenze=mengenschwellen.GESAMT_KLEINMENGEN_KG)
+                           gesamtgrenze=mengenschwellen.GESAMT_KLEINMENGEN_KG,
+                           massnahmen=massnahmen)
 
 
 @app.route('/zusammenlagerung')
