@@ -1,6 +1,6 @@
 # 📘 Benutzerhandbuch: Gefahrstoffverzeichnis
 
-**Version 3.54 · Stand 8. Dezember 2026**
+**Version 3.54 · Stand 9. Dezember 2026**
 
 Willkommen im Gefahrstoffverzeichnis. Diese Anwendung verwaltet Gefahrstoffe,
 ihre Lagerorte, Sicherheitsdatenblätter und Betriebsanweisungen — und sie
@@ -33,12 +33,17 @@ Rufen Sie die Adresse der Anwendung im Browser auf und melden Sie sich mit
 Benutzername und Passwort an. Die Anwendung läuft im Intranet; eine Installation
 auf Ihrem Rechner ist nicht nötig.
 
+Nach **fünf Fehlversuchen** ist die Anmeldung für diesen Benutzernamen und
+dieses Gerät **15 Minuten gesperrt**. Die Sperre endet von selbst; ein Neustart
+der Anwendung hebt sie ebenfalls auf.
+
 ### 2.2 Der erste Administrator
 
 Beim allerersten Start ist die Anwendung leer. Der **erste** Account, der über
-die Registrierung angelegt wird, erhält dauerhaft Administratorrechte. Danach
-ist die Selbstregistrierung abgeschaltet — weitere Konten legt ein Administrator
-an (siehe Abschnitt 13).
+die Registrierung angelegt wird, erhält Administratorrechte. Diese Rolle kann
+später nur ein anderer Administrator ändern (Abschnitt 12.2). Danach ist die
+Selbstregistrierung abgeschaltet — weitere Konten legen Administratoren oder
+Moderatoren an (siehe Abschnitt 13).
 
 > ⚠️ **Prüfen Sie den Benutzernamen des ersten Kontos.** Er lässt sich später
 > zwar ändern, aber die Anmeldung läuft darüber. Bewahren Sie das Passwort
@@ -48,14 +53,20 @@ an (siehe Abschnitt 13).
 ### 2.3 Passwort ändern
 
 Über **Profil** im Konto-Menü oben rechts (am Benutzernamen). Das Passwort muss
-mindestens vier Zeichen haben. Jede Änderung wird in der Systemhistorie vermerkt
-— ohne das Passwort selbst (Abschnitt 14).
+mindestens **zwölf Zeichen** haben. Nach der Änderung bleiben alle anderen
+Geräte dieses Kontos abgemeldet; die eigene Sitzung läuft weiter. Jede Änderung
+wird in der Systemhistorie vermerkt — ohne das Passwort selbst (Abschnitt 14).
+
+Konten, die über **LDAP** angemeldet werden, ändern ihr Passwort im
+Verzeichnisdienst, nicht in der Anwendung. Das Profil zeigt dafür einen
+entsprechenden Hinweis statt des Formulars.
 
 ### 2.4 Abmelden
 
 Über **Logout** im Konto-Menü oben rechts. Schließen Sie den Browser auf
 gemeinsam genutzten Geräten zusätzlich, damit die Sitzung nicht
-wiederhergestellt wird.
+wiederhergestellt wird. Sitzungen enden spätestens nach **zwölf Stunden**; ein
+Neustart der Anwendung meldet alle Konten ab.
 
 ## 3. Die Oberfläche
 
@@ -69,7 +80,7 @@ ab:
 | Menüpunkt | Wofür |
 |---|---|
 | **Übersicht** | Der Einstieg: die Standortauswahl, bzw. direkt der zuletzt geöffnete Standort |
-| **Betriebsanweisungen** | Sammelliste aller Betriebsanweisungen |
+| **Betriebsanweisungen** | Sammelliste der **hochgeladenen** Betriebsanweisungs-Dokumente |
 | **Sicherheitsdatenblätter** | Sammelliste aller Datenblätter mit Aktualitätsstand |
 | **Fristen** | Offene Aufgaben, mit der Anzahl im Menüpunkt |
 | **Mengenschwellen** | Überschrittene Mengenschwellen nach TRGS 510, mit der Anzahl im Menüpunkt |
@@ -128,7 +139,8 @@ führen zwei Knöpfe weiter: **Stoff suchen** und **Verzeichnis drucken**.
   gemerkt. Die Kacheln werden erst beim Umschalten geladen. In der
   Tabellenansicht lassen sich über **Spalten** einzelne Spalten ausblenden; der
   Name bleibt immer sichtbar.
-* **Export:** Die Ansicht des Standorts als Excel-Tabelle oder PDF.
+* **Export:** Alle Stoffe des geöffneten Standorts als Excel-Tabelle oder PDF
+  (die Live-Suche und die Filter wirken dabei nicht mit, siehe Abschnitt 10).
 * **TRGS-510-Hinweis:** Liegen im Standort Befunde vor, steht über der Tabelle
   ein Hinweis mit der Zahl der Mengen-Befunde und Zusammenlagerungskonflikte;
   die Links führen in die beiden TRGS-510-Seiten.
@@ -165,7 +177,8 @@ die Frage „wo liegt Aceton" gibt es **Übersicht → Stoff suchen** (`/suche`)
 * Innerhalb eines Standorts sind die Stoffe nach Namen sortiert; der
   Unter-Standort und der Lagerort stehen in der Zeile.
 * **Gedruckt wird nur, was Ihr Konto sehen darf.** Administratoren erhalten das
-  vollständige Verzeichnis, Benutzer ihre Bereiche.
+  vollständige Verzeichnis, Moderatoren ihre eigenen und zugewiesenen Bereiche,
+  Benutzer und Leser ihre Bereiche.
 * Standorte ohne Gefahrstoffe stehen ausdrücklich mit „keine Gefahrstoffe
   eingetragen" im Verzeichnis. Ein Verzeichnis, das einen Standort
   verschweigt, wäre irreführend.
@@ -235,23 +248,29 @@ Textebene), sagt sie das und füllt nichts aus. Bitte dann das Original-PDF des
 Herstellers verwenden.
 
 **CAS-Nummer nachschlagen.** Tippen Sie eine CAS-Nummer ein und klicken auf
-**Autofill**. Die Einstufung kommt dann aus **Anhang VI der CLP-Verordnung**
-(die amtliche Liste der harmonisierten Einstufungen, mitgeliefert in der
-Anwendung). Der Knopf zeigt danach **„Fertig! (amtlich)"**. Steht der Stoff
-nicht in Anhang VI — das ist bei selbsteingestuften Stoffen der Normalfall —,
-kommen die Angaben von der PubChem-Datenbank der US-Behörde NIH und der Knopf
-zeigt **„Fertig! (abgeleitet)"**.
+**Autofill**. Die H-Sätze, Gefahrenkategorien, Piktogramme und das Signalwort
+kommen dann aus **Anhang VI der CLP-Verordnung** (die amtliche Liste der
+harmonisierten Einstufungen, mitgeliefert in der Anwendung). Der Knopf zeigt
+danach **„Fertig! (amtlich)"**. Steht der Stoff nicht in Anhang VI — das ist bei
+selbsteingestuften Stoffen der Normalfall —, wird die Einstufung aus den
+PubChem-Daten abgeleitet und der Knopf zeigt **„Fertig! (abgeleitet)"**.
 
-Die **deutsche Bezeichnung** holt die Anwendung aus Wikidata. Gibt es dort
-mehrere (zu Salzsäure etwa „Chlorwasserstoff" und „Salzsäure"), erscheint eine
-Auswahl. Ist Wikidata nicht erreichbar, wird ersatzweise die amtliche — dann
-englische — Bezeichnung angeboten; die Rückfrage sagt das dazu.
+Die **P-Sätze** sind nicht amtlich harmonisiert; sie werden vom Hersteller
+ausgewählt. Die Anwendung holt sie deshalb in beiden Fällen von PubChem. Die
+**deutsche Bezeichnung** kommt aus Wikidata. Gibt es dort mehrere (zu Salzsäure
+etwa „Chlorwasserstoff" und „Salzsäure"), erscheint eine Auswahl. Ist Wikidata
+nicht erreichbar, wird ersatzweise die amtliche — dann englische — Bezeichnung
+angeboten; die Rückfrage sagt das dazu.
 
-> ⚠️ **Zum Autofill:** Ist der Stoff nicht in Anhang VI enthalten, wird die
-> CAS-Nummer an einen Server außerhalb Ihres Netzes übertragen. Die Anwendung
-> selbst lädt sonst **keine** externen Ressourcen. Wenn Ihr Betrieb keine
-> Verbindung nach außen zulassen will, lassen Sie das Feld einfach von Hand
-> ausfüllen oder nutzen Sie das SDB-Auslesen, das vollständig lokal arbeitet.
+> ⚠️ **Zum Autofill:** Beim Autofill überträgt die Anwendung die CAS-Nummer an
+> **PubChem** (P-Sätze, Ersatzdaten) und an **Wikidata** (deutscher Name) —
+> auch dann, wenn der Stoff in Anhang VI steht. Nur die amtliche Einstufung
+> selbst liegt lokal. Ohne Netzzugriff füllt Autofill deshalb zwar H-Sätze,
+> Gefahrenkategorien, Piktogramme und Signalwort aus Anhang VI, aber keine
+> P-Sätze; die Bezeichnung bleibt dann englisch. Die Anwendung selbst lädt
+> sonst **keine** externen Ressourcen. Wenn Ihr Betrieb keine Verbindung nach
+> außen zulassen will, lassen Sie das Feld von Hand ausfüllen oder nutzen Sie
+> das SDB-Auslesen, das vollständig lokal arbeitet.
 
 **Immer prüfen.** Beide Verfahren liefern Vorschläge, keine Gewissheit. Lesen Sie
 besonders Signalwort, H-Sätze und Piktogramme gegen das Original nach — sie
@@ -276,9 +295,13 @@ Gefahrstoffe werden beim Löschen **nicht** entfernt, sondern archiviert
 (`is_deleted`) — sie verschwinden aus allen Listen, bleiben aber in der Datenbank
 und in der Systemhistorie.
 
-> ⚠️ **Ein Wiederherstellen gibt es in der Oberfläche nicht.** Ein versehentlich
-> archivierter Stoff lässt sich nur über einen direkten Eingriff in die Datenbank
-> zurückholen. Prüfen Sie vor dem Löschen, ob der Stoff nicht besser verschoben
+> **Wiederherstellen:** Administratoren holen einen gelöschten Stoff in der
+> **Systemhistorie** zurück (Abschnitt 14): Neben dem Lösch-Eintrag steht der
+> Knopf **Wiederherstellen**. Der Stoff ist danach wieder sichtbar — an seinem
+> bisherigen Standort, sofern dieser noch existiert; wurde der Standort
+> inzwischen gelöscht, steht er ohne Standort da. Benutzer und Moderatoren
+> können nicht wiederherstellen; sie wenden sich an einen Administrator.
+> Prüfen Sie trotzdem vor dem Löschen, ob der Stoff nicht besser verschoben
 > oder korrigiert wird.
 
 ## 5. Standorte, QR-Codes und Inventur
@@ -287,8 +310,10 @@ und in der Systemhistorie.
 
 Standorte sind hierarchisch: **Bereiche** (z. B. „Laborgebäude A") enthalten
 **Unterbereiche** (z. B. „Raum 102 – Chemikalienschrank"), und Unterbereiche
-können weitere Unterbereiche enthalten. Bereiche können einer Moderatorin oder
-einem Moderator als „Besitzer" zugeordnet werden.
+können weitere Unterbereiche enthalten. **Wer einen Bereich anlegt, wird sein
+Besitzer.** Diese Zuordnung entsteht beim Anlegen und lässt sich in der
+Oberfläche nicht nachträglich ändern; Bereiche aus früheren Fassungen gehören
+dem ersten Administrator.
 
 Bereiche und Unterbereiche legen Sie unter **Standorte** an (ab Moderator). Oben
 wählen Sie mit einem Umschalter, ob Sie einen **Bereich** oder einen
@@ -299,14 +324,18 @@ eines Unterbereichs öffnet dessen Schnell-Inventur.
 
 ### 5.2 QR-Codes
 
-Für jeden Unterbereich lässt sich ein QR-Code als druckbare Ansicht erzeugen.
-Hängen Sie ihn am Schrank aus: Wer ihn mit der Telefonkamera scannt, landet
-direkt in der auf diesen Schrank gefilterten Liste. Der Code wird lokal erzeugt.
+Für jeden Unterbereich lässt sich in der Standortverwaltung ein QR-Code als
+druckbare Ansicht erzeugen. Hängen Sie ihn am Schrank aus: Wer ihn mit der
+Telefonkamera scannt, landet direkt in der auf diesen Standort gefilterten Liste
+— einschließlich der Unter-Standorte, falls der Unterbereich solche hat. Der
+Code wird lokal erzeugt.
 
 ### 5.3 Schrank-Aushang
 
-Eine druckfertige A4-Seite mit dem Inhalt eines Schranks: Gefahrstoffe mit
-Piktogrammen, Mengen, Lagerklassen, Notfallhinweisen und QR-Code.
+Über das Druckersymbol neben einem Unterbereich in der Standortverwaltung
+entsteht eine druckfertige A4-Seite mit dem Inhalt dieses Schranks:
+Gefahrstoffe mit Piktogrammen, Mengen, Lagerklassen, Notfallhinweisen und
+QR-Code.
 
 ![Schrank-Aushang](handbuch-bilder/05-schrank-aushang.png)
 
@@ -348,8 +377,15 @@ anpassen.
 
 ### 6.1 Aufrufen
 
-Von der Detailansicht eines Gefahrstoffs oder über **Betriebsanweisungen** in der
-Navigation.
+In der Detailansicht eines Gefahrstoffs öffnet der Knopf **Betriebsanweisung**
+die Anweisung; auf der geöffneten Seite druckt **Betriebsanweisung drucken /
+als PDF speichern** sie aus. Die erzeugte Anweisung gibt es für **jeden**
+Gefahrstoff, auch ohne hochgeladenes Dokument.
+
+Der Menüpunkt **Betriebsanweisungen** zeigt dagegen nur Stoffe, an denen ein
+**hochgeladenes** Dokument hängt (PDF, DOC oder DOCX). Das ist die Sammelliste
+der abgelegten Dateien, nicht der erzeugbaren Anweisungen. Wie die Liste der
+Sicherheitsdatenblätter hat sie eine Live-Suche nach dem Stoffnamen.
 
 ### 6.2 Inhalte bearbeiten
 
@@ -373,6 +409,9 @@ Unter „Unterschrift" öffnet ein Klick ein Feld mit zwei Möglichkeiten:
 
 * **Zeichnen** mit Maus oder Finger — wird als Bild gespeichert.
 * **Namen eintragen** — erscheint im Ausdruck als „gez. M. Mustermann".
+
+Eine bereits gesetzte Unterschrift lässt sich im selben Fenster über
+**Unterschrift entfernen** wieder löschen.
 
 Ist keine Unterschrift gesetzt, bleibt im Ausdruck ein leeres umrandetes Feld
 stehen — die Zeile zum handschriftlichen Unterschreiben.
@@ -410,34 +449,36 @@ Datenblätter mit ihrem Alter:
 | Anzeige | Bedeutung |
 |---|---|
 | **Aktuell** (grün) | jünger als 3 Jahre |
-| **Aktualisierung prüfen** (gelb) | älter als 3 Jahre |
-| **Dringend aktualisieren** (rot) | älter als 5 Jahre |
+| **Aktualisierung prüfen** (gelb) | 3 Jahre und älter |
+| **Dringend aktualisieren** (rot) | 5 Jahre und älter |
 | **Kein Datum erfasst** | Dokument vorhanden, aber ohne Datum |
 
 Stoffe **ohne** hinterlegtes Datenblatt erscheinen in dieser Liste nicht — sie
 stehen aber in der Fristenliste (Abschnitt 8). Ein Gefahrstoff ohne
-Sicherheitsdatenblatt sollte nicht in Gebrauch sein.
+Sicherheitsdatenblatt sollte nicht in Gebrauch sein. Über das Suchfeld über der
+Liste lassen sich die Einträge nach dem Stoffnamen filtern.
 
 ## 8. Fristen — was zu tun ist
 
 ![Fristen](handbuch-bilder/04-fristen.png)
 
 Die Seite **Fristen** sammelt die offenen Aufgaben aus Ihren Gefahrstoffen, die
-dringlichsten zuerst. Jede Zeile hat einen Knopf, der direkt zur erledigenden
-Aktion führt. Die Zahl im Menüpunkt entspricht der Anzahl der Zeilen.
+dringlichsten zuerst. Jede Zeile hat für schreibberechtigte Rollen einen Knopf,
+der direkt zur erledigenden Aktion führt; die Rolle Lesen sieht die Liste ohne
+diese Knöpfe. Die Zahl im Menüpunkt entspricht der Anzahl der Zeilen.
 
 ### 8.1 Wann etwas fällig ist
 
 | Prüfung | Frist | Was zu tun ist |
 |---|---|---|
-| Sicherheitsdatenblatt | Datum älter als 3 Jahre | „SDB-Datum eintragen" → neues Datum setzt die Frist zurück |
-| Sicherheitsdatenblatt | Datum älter als 5 Jahre (dringend) | ebenso |
+| Sicherheitsdatenblatt | Datum 3 Jahre und älter | „SDB-Datum eintragen" → neues Datum setzt die Frist zurück |
+| Sicherheitsdatenblatt | Datum 5 Jahre und älter (dringend) | ebenso |
 | Kein Sicherheitsdatenblatt | immer fällig | Dokument am Gefahrstoff hinterlegen |
 | Dokument ohne Datum | immer fällig | Datum nachtragen |
 | Substitutionsprüfung | keine Prüfung dokumentiert | **als Zahl**, siehe unten |
 | Substitutionsprüfung | Prüfung vermerkt, aber ohne Datum | Datum nachtragen |
-| Substitutionsprüfung | letzte Prüfung älter als 24 Monate | Datum der erneuten Prüfung eintragen |
-| Inventur | jüngste Inventur des Standorts älter als 12 Monate — oder noch nie | „Inventur starten" → die Inventur setzt das Datum |
+| Substitutionsprüfung | letzte Prüfung 24 Monate und älter | Datum der erneuten Prüfung eintragen |
+| Inventur | jüngste Inventur des Lagerabschnitts (Unterbereichs) älter als 12 Monate — oder noch nie | „Inventur starten" → die Inventur setzt das Datum |
 
 ### 8.2 Zeile oder Zahl — der Unterschied
 
@@ -500,7 +541,10 @@ gelagert werden dürfen.
 * Geprüft werden die **Kleinmengen** (bis hierher gilt die Lagerung als
   Kleinmenge) und — wo die TRGS eine nennt — die **Zusatzschwellen** (ab hier
   greifen zusätzliche Schutzmaßnahmen), außerdem die **Gesamtmenge** aller
-  Kleinmengen je Brandabschnitt (1.500 kg).
+  Kleinmengen im geprüften Lagerabschnitt (1.500 kg). Die TRGS-510-Grenze gilt
+  je **Brandabschnitt**; liegen mehrere Lagerabschnitte in einem Brandabschnitt,
+  sind sie zusammen zu betrachten. Das kann die App nicht automatisch — sie
+  prüft je Lagerabschnitt und nennt die Grenze in der Maßnahmenkarte.
 
 ### 9.2 Die drei Arten von Befund
 
@@ -648,11 +692,16 @@ Die App prüft die Einhaltung der Maßnahmen nicht.
 * **Filter**: Signalwort und Piktogramme, kombinierbar mit der Suche.
 * **Standortwechsel**: über die Standort-Spalte links oder **Standort wechseln**
   in der Kopfzeile.
-* **Excel-Export**: alle Spalten, auch Substitutionsprüfung und Lagerklasse.
-* **PDF-Export**: druckfertige Liste der aktuell gefilterten Ansicht.
+* **Excel-Export**: alle Spalten des geöffneten Standorts, auch
+  Substitutionsprüfung und Lagerklasse.
+* **PDF-Export**: druckfertige Liste des geöffneten Standorts.
 
-Exportiert wird immer genau das, was gerade gefiltert ist. Die Rolle `Lesen`
-darf nicht exportieren.
+Exportiert wird der **gerade geöffnete Standort** mit allen Stoffen darin —
+einschließlich seiner Unter-Standorte. Die Live-Suche und die Filter
+(Signalwort, Piktogramme) wirken nur auf die Tabelle im Browser und ändern den
+Export **nicht**. Wer eine gefilterte Auswahl braucht, nutzt das gedruckte
+Verzeichnis je Standort (Abschnitt 3.5) oder filtert die Exportdatei. Die Rolle
+`Lesen` darf nicht exportieren.
 
 ### 10.1 Import aus Excel oder CSV
 
@@ -751,11 +800,18 @@ angelegten, aktualisierten, übersprungenen und abgelehnten Zeilen.
 Stoffe mit **CMR-Einstufung** (z. B. H350 „Kann Krebs erzeugen") werden beim
 Anlegen nicht sofort sichtbar. Sie warten auf eine Freigabe:
 
-1. Wer den Stoff anlegt, sieht ihn danach **nicht** in der Liste — das ist
-   gewollt, aber leicht zu übersehen. Merken Sie sich den Namen.
+1. Wer den Stoff anlegt und **keine Freigaberechte** hat (Rolle Benutzer), sieht
+   ihn danach **nicht** in der Liste — das ist gewollt, aber leicht zu
+   übersehen. Merken Sie sich den Namen. Moderatoren und Administratoren sehen
+   den wartenden Stoff dagegen in ihrem Bereich bzw. überall und erkennen ihn am
+   Abzeichen **Wartet auf Freigabe**.
 2. Moderatorinnen, Moderatoren und Administratoren sehen die offenen Fälle am
    **Konto-Menü** oben rechts (roter Zähler) und in ihrem **Profil**.
-3. Dort wird **freigegeben** oder **abgelehnt**.
+3. Dort wird **freigegeben** oder **abgelehnt**. Auf der Detailseite eines
+   wartenden Stoffes ist das Abzeichen selbst der Freigabeknopf.
+
+**Ablehnen entfernt den Datensatz endgültig** — anders als beim Löschen gibt es
+dafür kein Zurück. Der Vorgang steht in der Systemhistorie.
 
 Der Grund: Für CMR-Stoffe ist die Substitutionsprüfung nach §7 GefStoffV
 besonders wichtig. Sie soll nicht am Verfahren vorbeigehen.
@@ -765,15 +821,17 @@ umgeht den Workflow nicht.
 
 ## 12. Benutzer, Rollen und Rechte
 
-### 11.1 Die vier Rollen
+### 12.1 Die vier Rollen
 
 **👤 Benutzer** — die Standardrolle.
-* Sieht nur Gefahrstoffe, die er selbst angelegt hat, und die aus ihm
+
+* Sieht nur Gefahrstoffe, die er selbst angelegt hat, und die aus den ihm
   zugewiesenen Bereichen.
-* Darf eigene Datensätze anlegen, ändern, kopieren, verschieben, archivieren und
-  exportieren.
+* Darf eigene Datensätze anlegen, ändern, kopieren, verschieben, archivieren,
+  importieren und exportieren.
 
 **🛡️ Moderator** — Bereichs- oder Abteilungsleitung.
+
 * Sieht die eigenen Gefahrstoffe und alles in den Bereichen, die ihm als
   Besitzer oder als zugewiesen zugeordnet sind.
 * Darf dort Gefahrstoffe verwalten und **Freigaben erteilen oder ablehnen**.
@@ -781,40 +839,58 @@ umgeht den Workflow nicht.
   löschen, deren **Besitzer** er ist. In einem ihm nur zugewiesenen Bereich
   sieht er die Standorte ein, verwaltet dort aber nur die Gefahrstoffe.
   Administratoren dürfen überall.
-* Darf Benutzer der Rollen „Benutzer" und „Lesen" anlegen.
+* Darf Benutzer der Rollen „Benutzer" und „Lesen" anlegen und diese Konten
+  verwalten — er sieht in der Benutzerverwaltung aber nur die **von ihm selbst
+  angelegten** Konten (Abschnitt 13).
 * Kann keine Administratoren verwalten — auch nicht, wenn er sie angelegt hat.
 
 **👑 Administrator** — uneingeschränkt.
+
 * Sieht alle Gefahrstoffe im gesamten System.
 * Verwaltet Benutzer, Rollen und Bereichszuweisungen, legt Standorte an und
   löscht sie.
 * Hat als einzige Rolle Zugriff auf **Systemhistorie** und **In-App-Update**.
 
 **👁️ Lesen** — schreibgeschützt, etwa für Prüfer oder Aushilfen.
+
 * Sieht ausschließlich die zugewiesenen Bereiche.
-* **Darf nicht:** anlegen, ändern, löschen, archivieren, Inventur durchführen,
-  exportieren, Dokumente herunterladen, Betriebsanweisungen bearbeiten,
-  Standorte oder Benutzer verwalten. Die Navigation blendet das aus, und der
-  Server prüft jede Route zusätzlich.
+* **Darf nicht:** anlegen, ändern, löschen, archivieren, importieren, Inventur
+  durchführen, exportieren, Dokumente herunterladen, Betriebsanweisungen
+  bearbeiten, Standorte oder Benutzer verwalten. Die Navigation blendet das aus,
+  und der Server prüft jede Route zusätzlich.
 * Bei LDAP-Anbindung ist `lesen` die Vorbelegung für neue Konten (Abschnitt 15).
 
-### 11.2 Schutz vor dem Aussperren
+### 12.2 Schutz vor dem Aussperren
 
 * Der **letzte verbleibende Administrator** kann nicht degradiert oder gelöscht
   werden. Die Anwendung verhindert das unabhängig vom Benutzernamen.
 * Ein **Administrator** kann nur von einem Administrator geändert werden.
 * Man kann **sich selbst nicht löschen**.
+* Das Konto mit dem Benutzernamen `admin` kann nicht gelöscht und seine Rolle
+  nicht geändert werden.
+* **Moderatoren** können Moderatoren nicht löschen; das kann nur ein
+  Administrator.
 
 ## 13. Benutzerverwaltung
 
-Ab Moderator, vollständig ab Administrator, unter **Benutzer**.
+Administratoren sehen und verwalten **alle** Konten. Moderatoren sehen nur die
+Konten, die **sie selbst angelegt** haben.
 
-* **Anlegen:** Benutzername, Passwort, Rolle, Bereichszuweisung. Administratoren
-  vergeben alle Rollen; Moderatoren nur „Benutzer" und „Lesen", jeweils mit den
-  eigenen Bereichen.
-* **Rolle ändern:** direkt in der Liste.
-* **Bereiche zuweisen:** bestimmt, was die Person sieht.
-* **Löschen:** entfernt das Konto.
+* **Anlegen:** Benutzername, Passwort, Rolle, Bereichszuweisung. Das Passwort
+  muss mindestens zwölf Zeichen haben. Administratoren vergeben alle Rollen und
+  wählen die Bereiche aus; Moderatoren legen nur „Benutzer" und „Lesen" an —
+  diese Konten erhalten automatisch **alle Bereiche, auf die der Moderator
+  selbst Zugriff hat**.
+* **Rolle ändern:** Administratoren ändern sie direkt in der Liste.
+  Moderatoren können bei selbst angelegten Konten im Bearbeiten-Formular
+  zwischen „Benutzer" und „Lesen" wechseln.
+* **Bereiche zuweisen:** Das geht nur als Administrator und bestimmt, was die
+  Person sieht. Moderatoren können die Bereiche ihrer Konten nicht ändern.
+* **Passwort zurücksetzen:** Administratoren bei jedem Konto, Moderatoren bei
+  den von ihnen angelegten Konten.
+* **Löschen:** entfernt das Konto. Administratoren können jedes Konto löschen
+  (außer den Schutzfällen aus Abschnitt 12.2); Moderatoren in der Oberfläche nur
+  selbst angelegte Konten der Rolle „Benutzer".
 
 > **Wird ein Konto gelöscht,** bleiben seine bisherigen Einträge in der
 > Systemhistorie erhalten, verlieren aber den Namen — sie erscheinen als
@@ -831,17 +907,18 @@ darin, beim Verschieben alter und neuer Standort, beim Löschen eines Standorts
 die Zahl der betroffenen Unterbereiche und Gefahrstoffe.
 
 Erfasst werden Gefahrstoffe (anlegen, ändern, verschieben, kopieren, löschen,
-freigeben, ablehnen, Inventur), Betriebsanweisungen, Benutzer (anlegen, ändern,
-Rolle, Bereiche, löschen), Standorte (anlegen, löschen), die Passwortänderung im
-eigenen Profil, der lokale Login und die Wartungsaktionen.
+wiederherstellen, freigeben, ablehnen, Inventur), Betriebsanweisungen, Benutzer
+(anlegen, ändern, Rolle, Bereiche, löschen), Standorte (anlegen, löschen), die
+Passwortänderung im eigenen Profil und durch die Benutzerverwaltung, jede
+Anmeldung (lokal und LDAP) sowie die Wartungsaktionen.
 
 **Wiederherstellen:** Neben dem Eintrag eines gelöschten Gefahrstoffs steht ein
 Knopf **Wiederherstellen**. Löschen entfernt den Datensatz nicht, es setzt nur
 ein Kennzeichen — der Stoff ist also noch vorhanden und wird damit wieder
-sichtbar, an seinem bisherigen Standort. Der Vorgang erscheint als eigener
-Eintrag „Wiederhergestellt"; die ursprüngliche Löschung bleibt in der Liste
-stehen. Nur Administratoren sehen den Knopf, und er steht nur dort, wo es
-wirklich etwas zu holen gibt.
+sichtbar, an seinem bisherigen Standort (sofern dieser noch existiert). Der
+Vorgang erscheint als eigener Eintrag „Wiederhergestellt"; die ursprüngliche
+Löschung bleibt in der Liste stehen. Nur Administratoren sehen den Knopf, und er
+steht nur dort, wo es wirklich etwas zu holen gibt.
 
 **Bewusst nicht enthalten:** Passwörter (nur „Passwort neu gesetzt") und der
 Inhalt einer Unterschrift (nur „Unterschrift gesetzt" bzw. „entfernt"). Beides
@@ -850,17 +927,21 @@ gehören.
 
 ## 15. Für Administratoren
 
-### 14.1 System und Updates
+### 15.1 System und Updates
 
-Unter **System** (`/admin/system`) sehen Sie die Herkunft des Programms
-(Repository-Adresse), den aktuellen und den entfernten Stand sowie den Branch.
-Von dort lässt sich ein Update auslösen. Die Datenbank wird vorher automatisch
-gesichert, in Unterordner `backups` des Datenverzeichnisses.
+Unter **Profil → System & Updates** (oder direkt `/admin/system`) sehen Sie die
+Herkunft des Programms (Repository-Adresse), den aktuellen und den entfernten
+Stand sowie den Branch. Von dort lässt sich ein Update auslösen; als Kanal
+stehen **Stable (main)** und **Beta (beta)** zur Wahl. Die Repository-Adresse
+ist auf den in `UPDATE_REPO_URL` hinterlegten Wert festgelegt.
+
+Die Datenbank wird vor einem Update automatisch gesichert, in den Unterordner
+`backups` des Datenverzeichnisses.
 
 Vor einem Update: Prüfen Sie, ob gerade jemand arbeitet — die Anwendung startet
 dabei neu.
 
-### 14.2 LDAP-Anbindung
+### 15.2 LDAP-Anbindung
 
 Die Anmeldung gegen ein Unternehmensverzeichnis (Active Directory, OpenLDAP) wird
 über Umgebungsvariablen eingerichtet (siehe `.env.example`). Wesentliche Werte:
@@ -879,11 +960,14 @@ ist in beiden Fällen aktiv (`LDAP_REQUIRE_CERT=true`).
 
 Neue Verzeichnisbenutzer werden beim ersten Login automatisch angelegt. Wenn
 LDAP aktiv ist, aber die Anmeldung dort scheitert, prüft die Anwendung
-anschließend ein lokales Passwort. Wird ein vorhandenes lokales Konto vom
-Verzeichnisdienst übernommen, erhält es die `LDAP_DEFAULT_ROLE`; eine lokal
-vergebene höhere Rolle wird dabei bewusst nicht übernommen.
+anschließend ein lokales Passwort — das gilt nur für Konten, die **lokal**
+angelegt wurden. Ein aus dem Verzeichnisdienst übernommenes Konto lässt sich
+nicht mit einem lokalen Passwort anmelden. Wird ein vorhandenes lokales Konto
+vom Verzeichnisdienst übernommen, erhält es die `LDAP_DEFAULT_ROLE`; eine lokal
+vergebene höhere Rolle wird dabei bewusst nicht übernommen. Das Passwort wird
+für solche Konten im Verzeichnisdienst geändert, nicht im Profil der Anwendung.
 
-### 14.3 Datensicherung
+### 15.3 Datensicherung
 
 Die Daten liegen in einer SQLite-Datei im Datenverzeichnis (`data/gefahrstoffe.db`)
 sowie in den hochgeladenen Dokumenten (`data/uploads/`). Sichern Sie beide
@@ -891,10 +975,13 @@ zusammen — die Datenbank verweist auf die Dateien.
 
 ## 16. Datenschutz und Sicherheit
 
-* **Keine externen Ressourcen.** Schriften und Symbole liegen in der Anwendung.
-  Beim Aufruf einer Seite geht nichts an Dritte. Einzige Ausnahme ist das
-  **Autofill** (Abschnitt 4.3), das Sie selbst auslösen — und das bei Stoffen
-  aus Anhang VI der CLP-Verordnung sogar ohne Netzzugriff arbeitet.
+* **Keine externen Ressourcen beim Seitenaufruf.** Schriften und Symbole liegen
+  in der Anwendung. Beim Aufruf einer Seite geht nichts an Dritte. Verbindungen
+  nach außen entstehen nur durch Ihr eigenes Zutun: das **Autofill**
+  (Abschnitt 4.3, PubChem und Wikidata), der GESTIS-Link auf der Stoffseite
+  (öffnet eine externe Seite) und das **Update** im Administrationsbereich
+  (lädt vom eingestellten Repository). Das SDB-Auslesen arbeitet vollständig
+  lokal.
 * **Kein Abfluss von Bestandsdaten.** Namen und Mengen bleiben im Haus.
 * **Zugriff nach Bereichen.** Wer welchen Bereich sieht, steuert die
   Bereichszuweisung.
@@ -910,7 +997,9 @@ zusammen — die Datenbank verweist auf die Dateien.
 ## 17. Häufige Fragen und Fehlersuche
 
 **Ich habe einen Stoff angelegt, sehe ihn aber nicht.**
+
 Drei mögliche Ursachen, in dieser Reihenfolge prüfen:
+
 1. **CMR-Stoff?** Enthält der Stoff einen CMR-Satz (z. B. H350), wartet er auf
    Freigabe (Abschnitt 11).
 2. **Kein Standort zugewiesen?** Ohne Standort sehen ihn nur Sie und die
@@ -919,42 +1008,57 @@ Drei mögliche Ursachen, in dieser Reihenfolge prüfen:
    sind.
 
 **Der Ausdruck der Betriebsanweisung ist schwarzweiß.**
+
 Hintergrundgrafiken im Druckdialog anhaken (Abschnitt 6.6).
 
 **Die Betriebsanweisung passt nicht auf eine Seite.**
+
 Bei typischem Inhalt passt sie. Sehr viele H- und P-Sätze können eine zweite
 Seite ergeben. Reduzieren Sie die P-Sätze auf die für den Arbeitsplatz
 relevanten, statt die Schrift zu verkleinern.
 
 **Ein Stoff ist verschwunden, den ich gelöscht habe.**
-Gelöschte Gefahrstoffe sind archiviert; ein Wiederherstellen gibt es in der
-Oberfläche nicht (Abschnitt 4.5). Wenden Sie sich an einen Administrator.
+
+Gelöschte Gefahrstoffe sind archiviert. Ein Administrator holt ihn in der
+**Systemhistorie** über **Wiederherstellen** zurück (Abschnitte 4.5 und 14).
+Als Benutzer oder Moderator wenden Sie sich an einen Administrator.
 
 **Ein Kollege sieht einen Stoff nicht, ich schon.**
+
 Bereichszuweisung prüfen (Abschnitt 12).
 
 **Warum steht ein Stoff bei „Substitutionsprüfung" nicht in der Liste?**
+
 Weil „noch nie geprüft" als Zahl geführt wird, nicht als Zeile
 (Abschnitt 8.2). Die Zahl steht unter der Kachel.
 
 **Warum warnt die Mengenschwellen-Seite, obwohl jeder einzelne Stoff klein ist?**
+
 Weil nicht der Stoff zählt, sondern die Summe im Lagerabschnitt (Abschnitt 9.1).
 Zwei Stoffe unter der Grenze können zusammen darüber liegen. Die Zeile nennt
 die betroffenen Stoffe.
 
 **Warum zählt mein Stoff bei den Mengenschwellen nicht mit?**
+
 Weil seine Einheit „Stück" ist oder keine Menge erfasst wurde — beides lässt
 sich keiner Masse zuordnen (Abschnitt 9.3). Die Zahl der betroffenen Stoffe
 steht im Kopfbereich der Seite.
 
 **Kann ich mein Passwort selbst zurücksetzen?**
-Nein. Ändern ja (Abschnitt 2.3), zurücksetzen muss ein Administrator.
+
+Nein. Ändern ja (Abschnitt 2.3), zurücksetzen muss ein Administrator — oder der
+Moderator, der Ihr Konto angelegt hat (Abschnitt 13).
+
+**Ich komme nach mehreren Fehlversuchen nicht mehr hinein.**
+
+Nach fünf Fehlversuchen ist die Anmeldung für diesen Benutzernamen und dieses
+Gerät 15 Minuten gesperrt (Abschnitt 2.1). Warten Sie die Sperre ab oder lassen
+Sie die Anwendung neu starten.
 
 **Warum ist die Schrift im Menü kleiner als sonst?**
-Die Menüleiste hat eine feste Höchstbreite. Ab 1200 Pixel Fensterbreite zeigt die
-Anwendung die Menüpunkte deshalb in der schmaleren Fassung, damit alle ohne
-Umbruch in die Leiste passen; darunter klappt sie zum Menüknopf zusammen.
-Selbstverwaltung und seltenere Ziele liegen in den beiden Aufklappmenüs
+
+Die Leiste hat eine feste Höchstbreite; unter 1200 Pixel klappt sie zum
+Menüknopf zusammen. Selbstverwaltung und seltenere Ziele liegen unter
 **Verwalten** und **Konto**.
 
 ## 18. Glossar
