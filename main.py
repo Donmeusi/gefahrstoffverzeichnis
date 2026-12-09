@@ -129,7 +129,10 @@ SUCHERGEBNISSE_MAX = 200
 def inject_globals():
     return {
         'APP_VERSION': APP_VERSION,
-        'CURRENT_YEAR': datetime.utcnow().year
+        'CURRENT_YEAR': datetime.utcnow().year,
+        # Datenstand der amtlichen Einstufung - auf jeder Seite verfuegbar,
+        # damit Add-/Edit-Formular und Systemseite denselben Hinweis zeigen.
+        'echa_status': echa_anhang_vi.aktualitaet(),
     }
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
