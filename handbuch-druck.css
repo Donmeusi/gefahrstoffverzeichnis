@@ -1,131 +1,402 @@
 /* Druckvorlage für das Benutzerhandbuch (pandoc → weasyprint).
-   Erzeugt mit:
+   Erzeugt mit (aus dem Repo-Wurzelverzeichnis):
+
      pandoc HANDBUCH.md -o <ziel>.pdf --pdf-engine=weasyprint \
-            --css=handbuch-druck.css --toc --toc-depth=2
-   Von Hand ändern bringt nichts: die Datei wird beim Erzeugen gelesen. */
+            --css=handbuch-druck.css --toc --toc-depth=2 \
+            --metadata lang=de \
+            --metadata title="Benutzerhandbuch: Gefahrstoffverzeichnis" \
+            --metadata subtitle="Version 3.54 · Stand 8. Dezember 2026"
+
+   Titel und Untertitel erzeugen das Titelblatt; sie stehen zusätzlich im
+   Markdown (dort bleibt die erste Überschrift für Verweise erhalten und wird
+   im PDF ausgeblendet). Bei einer neuen Handbuchfassung den Untertitel hier
+   im Aufruf mitziehen.
+
+   Gestaltung: „Amt & Akte" wie die Anwendung selbst — Papier, Tinte und ein
+   gedecktes Marine als Akzent. Schriften sind die lokalen Markenschriften
+   (SIL OFL) aus static/fonts, keine externen Aufrufe. */
+
+@font-face {
+    font-family: "Source Sans 3";
+    font-style: normal;
+    font-weight: 400;
+    src: url("static/fonts/source-sans-3-latin.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Source Sans 3";
+    font-style: normal;
+    font-weight: 600;
+    src: url("static/fonts/source-sans-3-latin.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Source Serif 4";
+    font-style: normal;
+    font-weight: 600;
+    src: url("static/fonts/source-serif-4-latin.woff2") format("woff2");
+}
+
+:root {
+    --ink: #1c1c1a;
+    --ink-muted: #5f5e57;
+    --ink-light: #7a7870;
+    --paper: #f5f3ee;
+    --paper-card: #fbfaf6;
+    --navy: #1e3a5f;
+    --rule: #ddd9cd;
+    --rule-soft: #e5e1d6;
+    --ochre: #8a6410;
+    --ochre-soft: #fdf8ec;
+}
 
 @page {
     size: A4;
-    margin: 20mm 17mm 16mm 17mm;
-    @bottom-center {
-        content: "Gefahrstoffverzeichnis · Benutzerhandbuch · Seite " counter(page) " von " counter(pages);
-        font-size: 8pt;
-        color: #64748b;
+    margin: 22mm 19mm 20mm;
+
+    @top-left {
+        content: string(chapter, start);
+        font-family: "Source Sans 3", sans-serif;
+        font-size: 8.5pt;
+        color: var(--ink-light);
+        vertical-align: bottom;
+        padding-bottom: 3mm;
+    }
+    @top-right {
+        content: "Benutzerhandbuch";
+        font-family: "Source Sans 3", sans-serif;
+        font-size: 8.5pt;
+        color: var(--ink-light);
+        vertical-align: bottom;
+        padding-bottom: 3mm;
+    }
+    @bottom-left {
+        content: "Gefahrstoffverzeichnis";
+        font-family: "Source Sans 3", sans-serif;
+        font-size: 8.5pt;
+        color: var(--ink-light);
+        vertical-align: top;
+        padding-top: 3mm;
+    }
+    @bottom-right {
+        content: "Seite " counter(page) " von " counter(pages);
+        font-family: "Source Sans 3", sans-serif;
+        font-size: 8.5pt;
+        color: var(--ink-light);
+        vertical-align: top;
+        padding-top: 3mm;
     }
 }
 
+/* Titelblatt: eigenes Seitenformat ohne Ränder, damit die Marineborte
+   randlos oben sitzt. */
+@page :first {
+    margin: 0;
+    background: var(--paper);
+}
+
+#title-block-header {
+    box-sizing: border-box;
+    height: 297mm;
+    padding: 92mm 26mm 0;
+    border-top: 12mm solid var(--navy);
+    position: relative;
+    break-after: page;
+}
+
+#title-block-header::before {
+    content: "Gefahrstoffverzeichnis";
+    position: absolute;
+    top: 30mm;
+    left: 26mm;
+    font-family: "Source Sans 3", sans-serif;
+    font-size: 9.5pt;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--navy);
+}
+
+#title-block-header .title {
+    margin: 0;
+    max-width: 152mm;
+    font-family: "Source Serif 4", Georgia, serif;
+    font-size: 36pt;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    color: var(--navy);
+}
+
+#title-block-header .subtitle {
+    margin: 9mm 0 0;
+    padding-top: 7mm;
+    max-width: 120mm;
+    border-top: 1pt solid var(--navy);
+    font-family: "Source Sans 3", sans-serif;
+    font-size: 12pt;
+    line-height: 1.5;
+    color: var(--ink-muted);
+}
+
+/* Inhaltsverzeichnis als eigene Seite, ohne Kopfzeile. */
+@page toc {
+    @top-left { content: ""; }
+    @top-right { content: ""; }
+}
+
 body {
-    font-family: -apple-system, "Helvetica Neue", Helvetica, Arial,
-                 "Apple Color Emoji", sans-serif;
+    font-family: "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
     font-size: 10.5pt;
-    line-height: 1.55;
-    color: #1e293b;
+    line-height: 1.6;
+    color: var(--ink);
+    hyphens: none;
+    orphans: 2;
+    widows: 2;
+    counter-reset: figure;
+}
+
+/* Die Überschrift und die Versionszeile stehen auf dem Titelblatt;
+   im Fließtext würden sie sich wiederholen. */
+body > h1,
+body > h1 + p {
+    display: none;
 }
 
 h1 {
-    font-size: 21pt;
+    font-size: 20pt;
     line-height: 1.2;
-    color: #0f172a;
-    margin: 0 0 4mm 0;
-    page-break-after: avoid;
+    color: var(--navy);
+    margin: 0 0 4mm;
+    break-after: avoid;
 }
 
 h2 {
-    font-size: 14pt;
-    color: #0f172a;
-    margin: 9mm 0 2.5mm 0;
-    padding-bottom: 1.2mm;
-    border-bottom: 1px solid #cbd5e1;
-    page-break-after: avoid;
+    font-family: "Source Serif 4", Georgia, serif;
+    font-size: 17pt;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--navy);
+    margin: 12mm 0 4mm;
+    padding-bottom: 2mm;
+    border-bottom: 1pt solid var(--navy);
+    break-after: avoid;
+    string-set: chapter content();
+}
+
+/* Jedes Kapitel beginnt auf einer neuen Seite — nur das erste schließt an
+   die Einleitung an, damit keine fast leere Seite entsteht. */
+h2:not(:first-of-type) {
+    break-before: page;
+    margin-top: 0;
 }
 
 h3 {
+    font-family: "Source Sans 3", sans-serif;
     font-size: 11.5pt;
-    color: #1e293b;
-    margin: 6mm 0 1.5mm 0;
-    page-break-after: avoid;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--ink);
+    margin: 7mm 0 2mm;
+    break-after: avoid;
 }
 
-p, ul, ol { margin: 0 0 2.5mm 0; }
-li { margin-bottom: 0.8mm; }
+p {
+    margin: 0 0 2.6mm;
+}
 
-/* Tabellen: Zeilen nicht über Seiten umbrechen */
+a {
+    color: var(--navy);
+    text-decoration: underline;
+    text-decoration-thickness: 0.5pt;
+}
+
+strong {
+    font-weight: 600;
+}
+
+ul,
+ol {
+    margin: 0 0 3mm;
+    padding-left: 5.5mm;
+}
+
+li {
+    margin-bottom: 1mm;
+}
+
+li > ul,
+li > ol {
+    margin-top: 1mm;
+    margin-bottom: 1mm;
+}
+
+/* Tabellen: nur waagerechte Linien, Kopfzeile in Papierton. */
 table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 9.5pt;
-    margin: 2mm 0 4mm 0;
+    margin: 3mm 0 5mm;
+    font-size: 9.3pt;
+    line-height: 1.45;
 }
-th, td {
-    border: 1px solid #cbd5e1;
-    padding: 1.4mm 2mm;
+
+thead {
+    display: table-header-group;
+}
+
+th {
+    background: var(--paper);
+    color: var(--navy);
+    font-weight: 600;
     text-align: left;
+    padding: 2mm 2.5mm;
+    border-bottom: 1pt solid #c9c4b4;
+}
+
+td {
+    padding: 1.8mm 2.5mm;
+    border-bottom: 0.5pt solid var(--rule-soft);
     vertical-align: top;
 }
-th { background: #f1f5f9; font-weight: 600; }
-tr { page-break-inside: avoid; }
 
-/* Hinweisblöcke (die ⚠️-Absätze) */
-blockquote {
-    border-left: 3px solid #f59e0b;
-    background: #fffbeb;
-    padding: 2mm 3.5mm;
-    margin: 3mm 0;
-    page-break-inside: avoid;
+tbody tr:nth-child(even) td {
+    background: var(--paper-card);
 }
-blockquote p { margin: 0 0 1.5mm 0; }
-blockquote p:last-child { margin-bottom: 0; }
+
+tr {
+    break-inside: avoid;
+}
+
+/* Hinweisblöcke (die ⚠️-Absätze und die übrigen Blockzitate). */
+blockquote {
+    margin: 4mm 0 5mm;
+    padding: 3mm 4mm;
+    background: var(--ochre-soft);
+    border-left: 2.5pt solid var(--ochre);
+    font-size: 10pt;
+    line-height: 1.55;
+    break-inside: avoid;
+}
+
+blockquote p {
+    margin: 0 0 1.6mm;
+}
+
+blockquote p:last-child {
+    margin-bottom: 0;
+}
 
 code {
-    background: #f1f5f9;
-    padding: 0.2mm 1mm;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9pt;
+    background: var(--paper);
+    padding: 0.2mm 1.2mm;
     border-radius: 2px;
-    font-size: 9.5pt;
 }
 
-/* Bilder (die Bildschirmaufnahmen) */
+pre {
+    background: var(--paper);
+    border: 0.5pt solid var(--rule);
+    padding: 3mm;
+    font-size: 8.8pt;
+    white-space: pre-wrap;
+    break-inside: avoid;
+}
+
+pre code {
+    background: none;
+    padding: 0;
+}
+
+/* Bildschirmaufnahmen mit fortlaufender Nummer. */
+figure {
+    margin: 4mm 0 6mm;
+    break-inside: avoid;
+    counter-increment: figure;
+}
+
 img {
     max-width: 100%;
-    border: 1px solid #e2e8f0;
-    border-radius: 3px;
-    margin: 2mm 0 1mm 0;
-    page-break-inside: avoid;
+    border: 0.5pt solid var(--rule);
+    border-radius: 2px;
 }
 
-/* pandoc setzt die Alt-Texte als Bildunterschrift; ohne Regel stehen sie
-   zentriert und wirken wie ein eigener Absatz. */
-figure { margin: 2mm 0 4mm 0; page-break-inside: avoid; }
 figcaption {
-    font-size: 9pt;
-    font-style: italic;
-    color: #64748b;
-    text-align: left;
-    margin: 0 0 2mm 0;
+    margin-top: 2mm;
+    font-size: 8.8pt;
+    line-height: 1.4;
+    color: var(--ink-muted);
 }
 
-hr { border: 0; border-top: 1px solid #e2e8f0; margin: 6mm 0; }
+figcaption::before {
+    content: "Abbildung " counter(figure) " · ";
+    color: var(--ink-light);
+}
 
-/* Inhaltsverzeichnis mit Seitenzahlen */
+hr {
+    border: 0;
+    border-top: 0.5pt solid var(--rule-soft);
+    margin: 8mm 0;
+}
+
+/* Inhaltsverzeichnis mit Punktführung und Seitenzahlen. */
 #TOC {
-    font-size: 10pt;
-    margin-bottom: 6mm;
+    page: toc;
+    break-after: page;
+    font-family: "Source Sans 3", sans-serif;
 }
-#TOC ul { list-style: none; padding-left: 0; margin: 0; }
-#TOC ul ul { padding-left: 5mm; }
-#TOC li { margin-bottom: 0.6mm; }
-#TOC a { text-decoration: none; color: #1e293b; }
-#TOC a::after {
-    content: " · Seite " target-counter(attr(href), page);
-    color: #64748b;
-}
-/* Die erste Zeile wiederholt nur den Dokumenttitel, der direkt darunter steht. */
-#TOC > ul > li:first-child > a { display: none; }
+
 #TOC::before {
     content: "Inhalt";
     display: block;
-    font-size: 14pt;
-    color: #0f172a;
-    border-bottom: 1px solid #cbd5e1;
-    padding-bottom: 1.2mm;
-    margin-bottom: 2.5mm;
+    font-family: "Source Serif 4", Georgia, serif;
+    font-size: 22pt;
+    font-weight: 600;
+    color: var(--navy);
+    border-bottom: 1.5pt solid var(--navy);
+    padding-bottom: 3mm;
+    margin-bottom: 7mm;
+}
+
+#TOC ul {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+}
+
+#TOC > ul > li {
+    margin-bottom: 2.2mm;
+    font-size: 10.5pt;
+}
+
+#TOC ul ul {
+    margin: 1.5mm 0 2.5mm;
+}
+
+#TOC ul ul li {
+    margin-bottom: 1mm;
+    padding-left: 6mm;
+    font-size: 9.5pt;
+}
+
+#TOC a {
+    text-decoration: none;
+    color: var(--ink);
+}
+
+#TOC a::after {
+    content: leader(".") " " target-counter(attr(href), page);
+    color: var(--ink-light);
+}
+
+#TOC ul ul a {
+    color: var(--ink-muted);
+}
+
+/* Die erste Zeile wiederholt nur den Dokumenttitel vom Titelblatt. Sie ist
+   ein <li> um alle Kapitel, deshalb nur den Link ausblenden — nicht das <li>,
+   sonst verschwindet das ganze Inhaltsverzeichnis. */
+#TOC > ul > li:first-child > a {
+    display: none;
 }
