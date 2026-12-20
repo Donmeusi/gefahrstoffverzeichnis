@@ -1126,6 +1126,10 @@ h4 { font-size: var(--fs-h4); }
     box-shadow: none;
 }
 
+/* Innenabstand fuer Inhaltskarten ohne Tabelle. Tabellen bleiben flush,
+   damit Kopf und Zeilen bis an die Kante laufen. */
+.card-pad { padding: 1rem 1.25rem; }
+
 /* Kennzahlkachel in der Fristenliste */
 .cell-tile { flex: 1; min-width: 180px; padding: 1rem 1.25rem; }
 
@@ -3173,6 +3177,349 @@ footer i { color: var(--primary-ink); }
 .import-zuordnung > summary::before { content: "\25B8\00A0\00A0"; }
 .import-zuordnung[open] > summary::before { content: "\25BE\00A0\00A0"; }
 .import-zuordnung .table-responsive { margin-top: 0.5rem; }
+
+/* ============================================================
+   TRGS 510 – ABSCHNITTSIDENTITAET
+   ============================================================ */
+/* Kopf und Register der beiden TRGS-510-Seiten liegen in einem Band. Der
+   Abschnitt traegt Teal, nicht Ocker: Ocker ist die Farbe der Fristen. Rot,
+   Ocker und Gruen bleiben den Schweregraden vorbehalten. */
+.section-band {
+    background: var(--accent-light);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--on-accent);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+}
+.section-kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.35rem;
+    color: var(--on-accent);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+.section-kicker::before {
+    content: "";
+    width: 1.5rem;
+    height: 2px;
+    background: var(--accent-hover);
+}
+.section-band .content-header { margin-bottom: 0.75rem; }
+.section-band .content-header h1 { margin: 0; }
+.section-subline {
+    margin: 0.2rem 0 0;
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+}
+
+/* Zwei Ansichten eines Werkzeugs: ein gemeinsames Feld, das aktive Segment
+   gefuellt. Links statt Radioknoepfe, weil Seiten gewechselt werden. */
+.section-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+.section-tabs a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background var(--transition), color var(--transition);
+}
+.section-tabs a:hover { color: var(--on-accent); }
+.section-tabs a[aria-current="page"] {
+    background: var(--accent-light);
+    color: var(--on-accent);
+}
+.section-tabs .tab-count {
+    min-width: 1.25rem;
+    padding: 0.05rem 0.35rem;
+    border-radius: var(--radius-full);
+    background: var(--accent-hover);
+    color: var(--on-solid);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    text-align: center;
+}
+
+/* Statuszeile ueber den Kacheln: der eine Satz, der die Lage zusammenfasst. */
+.section-status {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--border-strong);
+    border-radius: var(--radius);
+    font-size: var(--fs-sm);
+}
+.section-status > i { flex-shrink: 0; }
+.section-status-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-left: auto;
+}
+.section-status-links a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+}
+.section-status--danger  { border-left-color: var(--on-danger);  background: var(--danger-light);  color: var(--on-danger); }
+.section-status--warning { border-left-color: var(--on-warning); background: var(--warning-light); color: var(--on-warning); }
+.section-status--ok      { border-left-color: var(--on-success); background: var(--success-light); color: var(--on-success); }
+
+/* Statuskacheln: die linke Kante traegt den Schweregrad, die Zahl steht
+   gross darueber. Eine Null bleibt neutral, damit nicht vier farbige Nullen
+   wie vier offene Probleme aussehen. */
+.status-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    border-left: 3px solid var(--border-strong);
+}
+.status-tile--danger  { border-left-color: var(--on-danger); }
+.status-tile--warning { border-left-color: var(--on-warning); }
+.status-tile--success { border-left-color: var(--on-success); }
+.status-tile--primary { border-left-color: var(--primary-ink); }
+.status-tile.is-zero  { border-left-color: var(--border-strong); }
+.status-tile.is-zero .tile-value { color: var(--text-light); }
+.status-tile-head {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.status-tile .tile-value { font-size: var(--fs-xl); line-height: 1; }
+.status-tile-note { color: var(--text-light); font-size: var(--fs-xs); }
+
+/* Legende der Schweregrade. Farbe allein reicht nicht - jeder Punkt hat
+   seinen Text. */
+.severity-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin-bottom: 0.75rem;
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
+}
+.severity-dot {
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-right: 0.35rem;
+    border-radius: var(--radius-full);
+}
+.severity-dot--danger  { background: var(--on-danger); }
+.severity-dot--warning { background: var(--on-warning); }
+.severity-dot--ok      { background: var(--on-success); }
+
+/* Methodenhinweis: zugeklappt, damit er die Arbeitsliste nicht ueberlagert.
+   Gleiches Dreieck wie .import-zuordnung. */
+.method-note {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-card);
+}
+.method-note > summary {
+    list-style: none;
+    cursor: pointer;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--primary-ink);
+}
+.method-note > summary::-webkit-details-marker { display: none; }
+.method-note > summary::before { content: "\25B8\00A0\00A0"; }
+.method-note[open] > summary::before { content: "\25BE\00A0\00A0"; }
+.method-note[open] > summary { margin-bottom: 0.5rem; }
+
+/* Befundzeile: die linke Kante der ersten Zelle traegt den Schweregrad.
+   Die 3 px gleicht das reduzierte linke Polster aus, damit der Text steht. */
+.mengen-row > td:first-child { border-left: 3px solid transparent; padding-left: 1.35rem; }
+.mengen-row.is-zusatz > td:first-child     { border-left-color: var(--on-danger); }
+.mengen-row.is-kleinmenge > td:first-child { border-left-color: var(--on-warning); }
+.mengen-row.is-gesamt > td:first-child     { border-left-color: var(--on-warning); }
+
+/* Stufen-Erklaerung: drei kurze Absaetze mit derselben Kante wie die
+   Befunde. Sie stehen offen, weil "Kleinmenge" und "Zusatzschwelle" ohne
+   Einordnung zwei Fachbegriffe bleiben. */
+.stufen-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+}
+.stufe {
+    border-left: 3px solid var(--border-strong);
+    padding-left: 0.75rem;
+}
+.stufe--warning { border-left-color: var(--on-warning); }
+.stufe--danger  { border-left-color: var(--on-danger); }
+.stufe-head {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+}
+.stufe-head .severity-dot { margin-right: 0; }
+.stufe p {
+    margin: 0.35rem 0 0;
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+}
+
+/* Massnahmen-Karten unter der Arbeitsliste. Die linke Kante traegt die
+   Stoffgruppe, nicht den Schweregrad - in einer Karte stehen mehrere Punkte
+   mit unterschiedlichem Gewicht. */
+.massnahmen-section {
+    margin-top: 1.5rem;
+    /* Der Sprungmarken-Link aus der Tabelle soll die Ueberschrift zeigen und
+       nicht unter der festen Navigationsleiste verschwinden. */
+    scroll-margin-top: 5.5rem;
+}
+.massnahmen-grid {
+    display: grid;
+    /* min(100%, 320px): auf schmalen Bildschirmen eine Spalte ohne Ueberlauf,
+       auf grossen drei statt vier - die Maßnahmentexte brauchen die Breite. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: 1rem;
+}
+.massnahme-card { border-left: 3px solid var(--border-strong); }
+.massnahme-card--allgemein    { border-left-color: var(--primary-ink); }
+.massnahme-card--entzfluessig { border-left-color: var(--on-danger); }
+.massnahme-card--brandschutz  { border-left-color: var(--on-warning); }
+.massnahme-card--oxidierend   { border-left-color: var(--on-warning); }
+.massnahme-card--akut_toxisch { border-left-color: var(--on-danger); }
+.massnahme-card--cmr          { border-left-color: var(--on-danger); }
+.massnahme-card--gase         { border-left-color: var(--primary-ink); }
+.massnahme-card--aerosole     { border-left-color: var(--on-warning); }
+.massnahme-card--spezial      { border-left-color: var(--on-warning); }
+.massnahme-card--gesamt       { border-left-color: var(--on-warning); }
+.massnahme-head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+}
+.massnahme-head h4 { margin: 0; font-size: var(--fs-base); }
+.massnahme-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    color: var(--primary-ink);
+}
+.massnahme-einfuehrung {
+    margin: 0 0 0.75rem;
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+}
+.massnahme-list {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.massnahme-list li {
+    position: relative;
+    padding-left: 1.4rem;
+    font-size: var(--fs-sm);
+    line-height: 1.45;
+}
+.massnahme-list li::before {
+    content: "\2713";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--on-success);
+    font-weight: 700;
+}
+.massnahme-quelle {
+    margin: 0.75rem 0 0;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-light);
+    font-size: var(--fs-xs);
+}
+.massnahme-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--primary-ink);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    text-decoration: none;
+}
+.massnahme-link:hover { text-decoration: underline; }
+
+/* ============================================================
+   ZUSAMMENLAGERUNG (TRGS 510)
+   ============================================================ */
+/* 24 Spalten passen auf kein Telefon. Die Tabelle scrollt waagerecht; die
+   Kopfzeile bleibt oben, die Klassenspalte links stehen. Die Farbe traegt
+   nur die Bedeutung des Feldes, nicht die Auswahl. */
+.matrix-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--fs-xs);
+}
+.matrix-table th,
+.matrix-table td {
+    padding: 0.3rem 0.45rem;
+    text-align: center;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+}
+.matrix-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--bg-card);
+}
+.matrix-table tbody th {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--bg-card);
+    text-align: left;
+}
+.matrix-table td.lgk-plus    { background: var(--success-light); color: var(--on-success); }
+.matrix-table td.lgk-minus   { background: var(--danger-light);  color: var(--on-danger); }
+.matrix-table td.lgk-nummer  { background: var(--warning-light); color: var(--on-warning); }
+.matrix-table td.is-aktiv    { outline: 2px solid var(--primary); outline-offset: -2px; }
+.matrix-table a { color: inherit; font-weight: 700; text-decoration: none; }
+.matrix-table a:hover { text-decoration: underline; }
+
+.erlaeuterung { padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+.erlaeuterung:last-child { border-bottom: 0; }
+.erlaeuterung summary { cursor: pointer; font-weight: 600; }
+.erlaeuterung p { margin: 0.5rem 0 0; font-size: var(--fs-sm); }
 
 /* ============================================================
    BEWEGUNG REDUZIEREN

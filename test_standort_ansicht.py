@@ -176,6 +176,29 @@ class TestStandortAnsicht(unittest.TestCase):
         self.assertEqual(antwort.status_code, 302)
         self.assertIn('/login', antwort.headers['Location'])
 
+    def test_standortansicht_bietet_die_inventur_an(self):
+        """Die Schnell-Inventur ist aus der Uebersicht erreichbar."""
+        self._login()
+        html = self.client.get(
+            f'/standort/{self.raum_a_id}').get_data(as_text=True)
+        self.assertIn(f'/location/{self.raum_a_id}/inventur', html)
+        self.assertIn('Inventur', html)
+
+    def test_leser_sieht_keinen_inventur_knopf(self):
+        """Ohne Schreibrecht waere der Knopf ein Weg in eine Fehlermeldung."""
+        with app.app_context():
+            leser = User(username='leser', role='lesen')
+            leser.set_password('pass123')
+            leser.assigned_bereiche.append(Bereich.query.get(self.labor_a_id))
+            db.session.add(leser)
+            db.session.commit()
+
+        self._login('leser')
+        html = self.client.get(
+            f'/standort/{self.raum_a_id}').get_data(as_text=True)
+        self.assertIn('Aceton', html)  # Seite selbst ist sichtbar
+        self.assertNotIn(f'/location/{self.raum_a_id}/inventur', html)
+
 
 if __name__ == '__main__':
     unittest.main()

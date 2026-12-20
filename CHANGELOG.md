@@ -2,6 +2,71 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+### v3.54 – Lagerabschnitt-Auswahl auf den Mengenschwellen (Dezember 2026, APP_VERSION 2.6.10)
+
+* **Neu: „Lagerabschnitt wählen"** wie auf der Zusammenlagerung;
+  „Alle Lagerabschnitte" bleibt der Standard.
+* Die Auswahl filtert **Liste, Kennzahlen, Stufen- und Maßnahmenkarten**;
+  der Zähler in der Navigation bleibt bewusst global.
+* Der Wechsel zwischen Mengenschwellen und Zusammenlagerung nimmt den
+  gewählten Abschnitt mit; die Berechtigung wird serverseitig geprüft.
+* Keine Migration. **446 Tests grün**, 2 neu.
+
+### v3.53 – Erklärungen und Maßnahmen zu den Mengenschwellen (Dezember 2026, APP_VERSION 2.6.10)
+
+* **Neu: „Was bedeuten die Stufen?"** – drei kurze Erklärungen zu Kleinmenge,
+  Zusatzschwelle und Gesamtmenge, direkt unter den Kennzahlen.
+* **Neu: Maßnahmenkarten** unter der Arbeitsliste: allgemeine Maßnahmen im
+  Lager (TRGS 510 Abschnitt 5) und je vorkommender Stoffgruppe die konkreten
+  Punkte aus den Abschnitten 6–12, mit Abschnittsnummern und Quellenangabe.
+* **Verbindung zur Liste:** Statuszeile und jede Befundzeile führen über
+  „Maßnahmen" direkt zu den Karten; fehlende Gruppen erzeugen keine leere Karte.
+* **Keine Datenänderung.** APP_VERSION 2.6.10 wegen `style.css`;
+  **444 Tests grün**, 3 neu.
+
+### v3.52 – Mengenschwellen optisch als TRGS-510-Bereich (Dezember 2026, APP_VERSION 2.6.8)
+
+* **Abschnittsidentität:** Mengenschwellen und Zusammenlagerung tragen ein
+  Teal-Band mit Kicker „TRGS 510 · Lagerung" und ein gemeinsames Register
+  (Segmented Tabs mit Symbolen und Zähler). Ocker bleibt den Schweregraden
+  vorbehalten.
+* **Schweregrad auf einen Blick:** Statuszeile („Handlungsbedarf: …"), Kacheln
+  mit farbiger linker Kante und neutralen Nullen, Statuskanten in den
+  Tabellenzeilen, Legende und zugeklappter Methodenhinweis.
+* **Einstieg aus der Standortansicht:** Bei Befunden steht über der Tabelle ein
+  TRGS-510-Hinweis mit der Zahl der Mengen-Befunde und
+  Zusammenlagerungskonflikte und Links in beide Seiten.
+* **APP_VERSION 2.6.8** wegen `style.css`; keine Datenänderung.
+  **441 Tests grün**, 3 neu.
+
+### v3.51 – Zusammenlagerung nach TRGS 510 (Dezember 2026, APP_VERSION 2.6.7)
+
+* **Neu: Seite _Zusammenlagerung_ als Registerkarte neben den Mengenschwellen.**
+  Vollständige Tabelle 12 (TRGS 510, Abschnitt 13.3, Fassung 16.02.2021) mit
+  24 Lagerklassen, `+`/`−`/`1`–`8` und den Erläuterungen 1–8.
+* **Prüfung je Lagerabschnitt:** Befunde nach Lagerklassenkombination gruppiert,
+  mit betroffenen Stoffen und Erläuterung; Stoffe ohne oder mit unvollständiger
+  Lagerklasse werden ausgewiesen.
+* **Alte vereinfachte Matrix ersetzt:** 3/5.1B und 8A/8B/4.2 sind Auflagen
+  (Nr. 4 bzw. 6), keine Verbote. Die Übersicht markiert nur noch echte
+  Separatlagerungen.
+* **Lagerklassen-Validierung** in `/add` und `/edit`: „8“, „4.1“, „6.1“, „2“
+  und „10-13“ werden abgelehnt; „8a“ wird zu „8A“.
+* **APP_VERSION 2.6.7** wegen `style.css`; keine Migration.
+  **438 Tests grün**, 15 neu in `test_zusammenlagerung.py`.
+
+### v3.50 – Inventur aus der Gefahrstoff-Übersicht (Dezember 2026, APP_VERSION 2.6.6)
+
+* **Neu: Knopf _Inventur_ in der Kopfzeile der Standortansicht** (nur
+  schreibberechtigte Rollen). Er öffnet die Schnell-Inventur des angezeigten
+  Standorts.
+* **Rückweg:** `location_inventur` kennt `?zurueck=standort`; „Zurück“,
+  „Abbrechen“ und Speichern führen wieder in die Übersicht. Ohne Angabe bleibt
+  der Weg über die Standortverwaltung.
+* Beide Ziele serverseitig aus dem geprüften Unterbereich; kein
+  Navigationspunkt, weil die Leiste an der Breitengrenze ist.
+* **423 Tests grün**, 6 neu.
+
 ### v3.49 – DOM-XSS-Prüfung der Skripte (November 2026, APP_VERSION 2.6.6)
 
 * **Geprüft:** `static/autofill.js`, `hp_modal.js`, `mengenschwellen_vorschau.js`,

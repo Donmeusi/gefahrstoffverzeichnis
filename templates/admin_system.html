@@ -18,6 +18,26 @@
 <div class="card card-narrow mt-4">
     <div class="card-body">
         <h3 class="card-title">
+            <i class="fa-solid fa-flask"></i> Amtliche Einstufung (ECHA-Anhang VI)
+        </h3>
+        {% if echa_status and echa_status.veraltet %}
+            <div class="alert alert-warning" role="status">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <div><strong>Tabelle veraltet.</strong> {{ echa_status.hinweis }}</div>
+            </div>
+        {% endif %}
+        <p class="text-muted text-sm">
+            Stand {{ echa_status.stichtag or '—' }} · geltendes Recht
+            {{ echa_status.fassung or '—' }} · {{ echa_status.anzahl }} Einträge.
+            Erzeugt mit <code>werkzeuge/echa_import.py</code> aus der
+            ECHA-Tabelle.
+        </p>
+    </div>
+</div>
+
+<div class="card card-narrow mt-4">
+    <div class="card-body">
+        <h3 class="card-title">
             <i class="fa-brands fa-git-alt icon-git"></i> Repository-Konfiguration
         </h3>
         <form method="POST" action="{{ url_for('update_repo') }}" class="stack-md">

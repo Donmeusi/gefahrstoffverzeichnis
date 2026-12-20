@@ -35,6 +35,7 @@ from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, 
 from reportlab.lib.styles import getSampleStyleSheet
 from ldap_auth import authenticate_ldap, is_ldap_enabled
 import mengenschwellen
+import trgs510
 import wikidata
 import echa_anhang_vi
 import sdb_parser
@@ -117,7 +118,7 @@ def handle_csrf_error(e):
 # (base.html: ?v={{ APP_VERSION }}). Nach Änderungen an style.css muss diese
 # Zahl hochgezählt werden, sonst liefern die Browser weiter die alte Fassung
 # aus ihrem Cache und die Änderung wirkt beim Nutzer nicht.
-APP_VERSION = "2.6.6"
+APP_VERSION = "2.6.10"
 
 # Obergrenze der Trefferliste in /suche. Eine breite Suche ("e") würde sonst
 # wieder tausende Zeilen rendern - genau der Fall, den die Standortansicht
@@ -128,7 +129,10 @@ SUCHERGEBNISSE_MAX = 200
 def inject_globals():
     return {
         'APP_VERSION': APP_VERSION,
-        'CURRENT_YEAR': datetime.utcnow().year
+        'CURRENT_YEAR': datetime.utcnow().year,
+        # Datenstand der amtlichen Einstufung - auf jeder Seite verfuegbar,
+        # damit Add-/Edit-Formular und Systemseite denselben Hinweis zeigen.
+        'echa_status': echa_anhang_vi.aktualitaet(),
     }
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
@@ -581,7 +585,9 @@ def trgs_warnungen_fuer(gefahrstoffe):
     Die Paarregel bleibt exakt: Ein Stoff wird markiert, wenn im selben
     Lagerabschnitt ein anderer Stoff mit einer unverträglichen Lagerklasse
     steht. Stehen zwei Stoffe derselben unverträglichen Klasse zusammen, gilt
-    das ebenfalls als Konflikt.
+    das ebenfalls als Konflikt. "Auflagen" (Zahl 1-8 der Tabelle 12) ist keine
+    Unverträglichkeit und erzeugt kein Verbotssymbol; diese Bedingungen zeigt
+    die Seite /zusammenlagerung.
     """
     try:
         from trgs510 import check_zusammenlagerung
@@ -950,6 +956,27 @@ def get_accessible_bereiche():
         return current_user.assigned_bereiche.order_by(Bereich.name).all()
 
 
+def standort_gruppen_fuer_auswahl():
+    """Alle Unterbereiche der sichtbaren Bereiche, nach Bereich gruppiert.
+
+    Rückgabe: (gruppen, ids). 'gruppen' ist eine Liste aus
+    {'bereich', 'standorte'} für die <optgroup>-Auswahl; 'ids' ist die Menge
+    der erlaubten Unterbereich-IDs. Dieselbe Berechtigungsgrenze wie
+    get_gefahrstoff_query() und darf_unterbereich().
+    """
+    bereiche = get_accessible_bereiche()
+    gruppen = []
+    ids = set()
+    for bereich in bereiche:
+        staende = (Unterbereich.query
+                   .filter_by(bereich_id=bereich.id)
+                   .order_by(Unterbereich.name).all())
+        if staende:
+            gruppen.append({'bereich': bereich, 'standorte': staende})
+            ids.update(u.id for u in staende)
+    return gruppen, ids
+
+
 def is_cmr_stoff(h_saetze):
     if not h_saetze:
         return False
@@ -1164,6 +1191,28 @@ def _datum_aus_formular(wert):
     if not wert:
         return None
     return datetime.strptime(wert, '%Y-%m-%d').date()
+
+
+def _lagerklasse_aus_formular(wert):
+    """Normalisiert die Lagerklasse; Rückgabe (klasse, fehlermeldung).
+
+    Ein leeres Feld bleibt leer (die Lagerklasse ist optional). Eine
+    unvollständige Angabe wie "8" wird abgelehnt: Sie ließe sich keiner Zeile
+    der Zusammenlagerungstabelle eindeutig zuordnen. Früher galt ein
+    unbekannter Wert in der Prüfung als "erlaubt" - ein stilles "alles in
+    Ordnung".
+    """
+    roh = (wert or '').strip()
+    if not roh:
+        return None, None
+    klasse = trgs510.normalisiere_lgk(roh)
+    if klasse is None:
+        return None, (f'Ungültige Lagerklasse „{roh}“. Bitte die vollständige '
+                      'Klasse nach TRGS 510 angeben – z. B. „8A“ oder „8B“ '
+                      'statt „8“. Erlaubt sind: 1, 2A, 2B, 3, 4.1A, 4.1B, '
+                      '4.2, 4.3, 5.1A, 5.1B, 5.1C, 5.2, 6.1A–6.1D, 6.2, 7, '
+                      '8A, 8B, 10, 11, 12, 13.')
+    return klasse, None
 
 
 def _plus_jahre(datum, jahre):
@@ -1396,6 +1445,7 @@ def mengenschwellen_liste():
         if ub_id not in ort_texte:
             ort_texte[ub_id] = standort_text(ub_id)
         eintraege.append({
+            'unterbereich_id': ub_id,
             'objekt': ort_texte[ub_id],
             'objekt_link': url_for('standort', unterbereich_id=ub_id),
             'bezeichnung': befund['bezeichnung'],
@@ -1408,6 +1458,7 @@ def mengenschwellen_liste():
             'ohne_menge': befund.get('ohne_menge', []),
             'hinweis': befund.get('hinweis'),
             'quelle': befund['quelle'],
+            'massnahmen_gruppen': befund.get('massnahmen_gruppen', ()),
         })
     return eintraege
 
@@ -1908,11 +1959,18 @@ def standort(unterbereich_id):
     # Lagerabschnitte mit einer Mengenschwellen-Überschreitung (TRGS 510). Einmal
     # für die ganze Liste bestimmt und als Menge der IDs übergeben - je Zeile
     # nachzurechnen wäre derselbe Aufwand, nur N-mal (wie bei trgs_warnings).
-    mengen_auffaellig = {b['unterbereich_id']
-                         for b in mengenschwellen.alle_befunde(gefahrstoffe)}
+    # Die Befunde selbst braucht der Hinweis über der Tabelle für seine Zahl.
+    mengen_befunde = mengenschwellen.alle_befunde(gefahrstoffe)
+    mengen_auffaellig = {b['unterbereich_id'] for b in mengen_befunde}
 
     # Zusammenlagerung ebenfalls einmal für die ganze Liste statt je Zeile.
     trgs_warnungen = trgs_warnungen_fuer(gefahrstoffe)
+    # Für den Hinweis: Führt genau ein Lagerabschnitt zu den Konflikten, kann
+    # der Link direkt dorthin zeigen. Bei mehreren bleibt die Auswahl offen.
+    trgs_abschnitte = {stoff.unterbereich_id for stoff in gefahrstoffe
+                       if stoff.id in trgs_warnungen and stoff.unterbereich_id}
+    trgs_abschnitt = (next(iter(trgs_abschnitte))
+                      if len(trgs_abschnitte) == 1 else None)
 
     # Für den nächsten Aufruf von / merken (Spec, Q7). Sitzung, kein Cookie.
     session['letzter_standort'] = unterbereich.id
@@ -1926,7 +1984,9 @@ def standort(unterbereich_id):
                            sdb_stufen=sdb_stufen,
                            stats_locations=stats_locations,
                            mengen_auffaellig=mengen_auffaellig,
+                           mengen_befunde_anzahl=len(mengen_befunde),
                            trgs_warnungen=trgs_warnungen,
+                           trgs_abschnitt=trgs_abschnitt,
                            # Die Kacheln brauchen denselben Ausschnitt wie die
                            # Tabelle - die Adresse trägt ihn jetzt ausdrücklich.
                            kacheln_url=url_for('index_kacheln',
@@ -2123,17 +2183,141 @@ def mengenschwellen_seite():
     ist bereits das importierte Modul, eine gleichnamige View würde es
     überschatten.
     """
+    standort_gruppen, erlaubte_ids = standort_gruppen_fuer_auswahl()
+    gewaehlt = request.args.get('unterbereich_id', type=int)
+    if gewaehlt is not None and gewaehlt not in erlaubte_ids:
+        flash('Kein Zugriff auf diesen Standort.', 'error')
+        return redirect(url_for('mengenschwellen_seite'))
+
+    # Die Liste kommt aus demselben Cache wie der Navigationszähler. Für die
+    # Auswahl wird sie lokal gefiltert - der Zähler bleibt bewusst global.
     eintraege = mengenschwellen_alle()
+    if gewaehlt is not None:
+        eintraege = [e for e in eintraege
+                     if e.get('unterbereich_id') == gewaehlt]
+    unterbereich = (db.session.get(Unterbereich, gewaehlt)
+                    if gewaehlt is not None else None)
+
+    stoffe = get_gefahrstoff_query()
+    if gewaehlt is not None:
+        stoffe = stoffe.filter(Gefahrstoff.unterbereich_id == gewaehlt)
+
     uebersicht = {
         'zusatz':        sum(1 for e in eintraege if e['status'] == 'zusatz'),
         'ueberschritten': sum(1 for e in eintraege if e['status'] == 'ueberschritten'),
         'gesamt':        sum(1 for e in eintraege if e['status'] == 'gesamt'),
         'abschnitte':    len(set(e['objekt'] for e in eintraege)),
-        'ohne_menge':    mengenschwellen.stoffe_ohne_menge(get_gefahrstoff_query().all()),
+        'ohne_menge':    mengenschwellen.stoffe_ohne_menge(stoffe.all()),
     }
+
+    # Maßnahmen nur zu den Gruppen, die in den Befunden tatsächlich vorkommen.
+    # "allgemein" (Abschnitt 5) gilt bei jeder Überschreitung; die übrigen
+    # Karten kommen aus der Zuordnung in mengenschwellen.py.
+    massnahmen = []
+    if eintraege:
+        vorhanden = []
+        for eintrag in eintraege:
+            for gruppe in eintrag.get('massnahmen_gruppen', ()):
+                if gruppe not in vorhanden:
+                    vorhanden.append(gruppe)
+        reihenfolge = ('allgemein', 'entzfluessig', 'oxidierend',
+                       'akut_toxisch', 'gase', 'aerosole', 'cmr',
+                       'spezial', 'brandschutz', 'gesamt')
+        for gruppe in reihenfolge:
+            if gruppe == 'allgemein' or gruppe in vorhanden:
+                massnahmen.append({'gruppe': gruppe,
+                                   **mengenschwellen.MASSNAHMEN[gruppe]})
+
     return render_template('mengenschwellen.html', eintraege=eintraege,
                            uebersicht=uebersicht,
-                           gesamtgrenze=mengenschwellen.GESAMT_KLEINMENGEN_KG)
+                           gesamtgrenze=mengenschwellen.GESAMT_KLEINMENGEN_KG,
+                           massnahmen=massnahmen,
+                           standort_gruppen=standort_gruppen,
+                           gewaehlt=gewaehlt,
+                           unterbereich=unterbereich)
+
+
+@app.route('/zusammenlagerung')
+@login_required
+def zusammenlagerung_seite():
+    """Zusammenlagerung nach TRGS 510: Prüfung je Lagerabschnitt und Tabelle 12.
+
+    Dieselbe Ebene wie die Mengenschwellen: der Unterbereich des Standortbaums.
+    Geprüft werden die Lagerklassenpaare der Stoffe, die der Benutzer sehen
+    darf. Die Matrix ist statisch und für alle Rollen lesbar; sie ändert keine
+    Daten.
+    """
+    # Auswahlbaum: alle Unterbereiche der sichtbaren Bereiche. Die
+    # Bereichszugehörigkeit ist die Berechtigungsgrenze - dieselbe wie in
+    # get_gefahrstoff_query() und darf_unterbereich().
+    standort_gruppen, erlaubte_ids = standort_gruppen_fuer_auswahl()
+
+    gewaehlt = request.args.get('unterbereich_id', type=int)
+    if gewaehlt is not None and gewaehlt not in erlaubte_ids:
+        flash('Kein Zugriff auf diesen Standort.', 'error')
+        return redirect(url_for('zusammenlagerung_seite'))
+
+    # Ohne Angabe: die letzte Wahl der Sitzung (wie auf /), sonst bei genau
+    # einem Standort dieser. Bei mehreren bleibt die Auswahl offen - die
+    # Matrix ist auch ohne Standort nutzbar.
+    if gewaehlt is None:
+        gemerkt = session.get('letzter_standort')
+        if gemerkt in erlaubte_ids:
+            gewaehlt = gemerkt
+        elif len(erlaubte_ids) == 1:
+            gewaehlt = next(iter(erlaubte_ids))
+
+    unterbereich = None
+    stoffe = []
+    befunde = []
+    relevant = []
+    zaehler = {'separat': 0, 'auflagen': 0, 'zulaessig': 0}
+    ohne_lagerklasse = []
+    unklare_lagerklasse = []
+    nicht_pruefbar = 0
+    gesamt_kg = 0.0
+    ohne_menge = 0
+
+    if gewaehlt is not None:
+        unterbereich = db.session.get(Unterbereich, gewaehlt)
+        stoffe = (get_gefahrstoff_query()
+                  .filter(Gefahrstoff.unterbereich_id == gewaehlt)
+                  .order_by(Gefahrstoff.name).all())
+        pruefung = trgs510.pruefe_lagerabschnitt(stoffe)
+        befunde = pruefung['befunde']
+        relevant = pruefung['relevant']
+        zaehler = pruefung['zaehler']
+        ohne_lagerklasse = pruefung['ohne_lagerklasse']
+        unklare_lagerklasse = pruefung['unklare_lagerklasse']
+        nicht_pruefbar = pruefung['nicht_pruefbar']
+        for stoff in stoffe:
+            kg, _ = mengenschwellen.menge_in_kg(stoff.menge,
+                                                stoff.mengeneinheit)
+            if kg is None:
+                ohne_menge += 1
+            else:
+                gesamt_kg += kg
+
+    return render_template(
+        'zusammenlagerung.html',
+        standort_gruppen=standort_gruppen,
+        gewaehlt=gewaehlt,
+        unterbereich=unterbereich,
+        stoffe=stoffe,
+        befunde=befunde,
+        relevant=relevant,
+        zaehler=zaehler,
+        ohne_lagerklasse=ohne_lagerklasse,
+        unklare_lagerklasse=unklare_lagerklasse,
+        nicht_pruefbar=nicht_pruefbar,
+        gesamt_kg=gesamt_kg,
+        ohne_menge=ohne_menge,
+        lagerklassen=trgs510.LAGERKLASSEN,
+        matrix=trgs510.MATRIX_DICT,
+        erlaeuterungen=trgs510.ERLAEUTERUNGEN,
+        erlaeuterung_titel=trgs510.ERLAEUTERUNG_TITEL,
+        quelle=trgs510.QUELLE,
+    )
 
 # ─── Standorte ───────────────────────────────────────────────────────────────
 
@@ -2279,13 +2463,24 @@ def location_inventur(id):
         return redirect(url_for('index'))
 
     unterbereich = Unterbereich.query.get_or_404(id)
-    
+
     # Permission check
     if not current_user.is_admin \
             and not can_manage_bereich(unterbereich.bereich) \
             and unterbereich.bereich not in current_user.assigned_bereiche.all():
         flash('Kein Zugriff auf diesen Standort.', 'error')
         return redirect(url_for('index'))
+
+    # Wohin nach dem Speichern und mit dem "Zurueck"-Knopf? Standard bleibt die
+    # Standortverwaltung (Weg ueber die Stoffzahl). Die Standortansicht schickt
+    # "zurueck=standort" mit und landet wieder in der Uebersicht. Beide Ziele
+    # werden hier aus dem geprueften Unterbereich gebaut - eine Adresse aus dem
+    # Request waere ein offener Weiterleitungspunkt.
+    zurueck = request.args.get('zurueck', 'locations')
+    if zurueck not in ('locations', 'standort'):
+        zurueck = 'locations'
+    zurueck_url = (url_for('standort', unterbereich_id=unterbereich.id)
+                   if zurueck == 'standort' else url_for('locations'))
 
     # Ueber get_gefahrstoff_query(), damit nicht freigegebene Stoffe (CMR)
     # auch in der Inventur unsichtbar bleiben. Die Bereichszugehoerigkeit ist
@@ -2320,9 +2515,11 @@ def location_inventur(id):
                         f'Schnell-Inventur für "{unterbereich.get_full_path()}" abgeschlossen ({count_checked} von {len(stoff_list)} Stoffen geprüft)')
         
         flash(f'Inventur für "{unterbereich.name}" erfolgreich gespeichert ({count_checked} von {len(stoff_list)} Stoffen geprüft).', 'success')
-        return redirect(url_for('locations'))
+        return redirect(zurueck_url)
 
-    return render_template('inventur.html', unterbereich=unterbereich, stoffe=stoff_list)
+    return render_template('inventur.html', unterbereich=unterbereich,
+                           stoffe=stoff_list, zurueck=zurueck,
+                           zurueck_url=zurueck_url)
 
 
 @app.route('/location/delete_bereich/<int:id>', methods=['POST'])
@@ -2579,7 +2776,11 @@ def add():
             h_saetze    = request.form.get('h_saetze')
             p_saetze    = request.form.get('p_saetze')
             lagerort    = request.form.get('lagerort')
-            lagerklasse = request.form.get('lagerklasse')
+            lagerklasse, lagerklasse_fehler = _lagerklasse_aus_formular(
+                request.form.get('lagerklasse'))
+            if lagerklasse_fehler:
+                flash(lagerklasse_fehler, 'error')
+                return redirect(url_for('add'))
             menge_str   = request.form.get('menge')
             mengeneinheit = request.form.get('mengeneinheit')
             
@@ -2688,6 +2889,14 @@ def edit_stoff(id):
     bereiche = get_accessible_bereiche()
 
     if request.method == 'POST':
+        # Lagerklasse vor dem ersten Schreibzugriff auf das Objekt prüfen:
+        # Ein späteres redirect darf keine halb geänderten Felder hinterlassen.
+        lagerklasse, lagerklasse_fehler = _lagerklasse_aus_formular(
+            request.form.get('lagerklasse'))
+        if lagerklasse_fehler:
+            flash(lagerklasse_fehler, 'error')
+            return redirect(url_for('edit_stoff', id=id))
+
         stoff.name       = request.form.get('name')
         stoff.cas_nummer = request.form.get('cas_nummer')
         stoff.eg_nummer  = request.form.get('eg_nummer')
@@ -2708,7 +2917,7 @@ def edit_stoff(id):
         stoff.h_saetze    = request.form.get('h_saetze')
         stoff.p_saetze    = request.form.get('p_saetze')
         stoff.lagerort    = request.form.get('lagerort')
-        stoff.lagerklasse = request.form.get('lagerklasse')
+        stoff.lagerklasse = lagerklasse
         stoff.mengeneinheit = request.form.get('mengeneinheit')
         
         # Neue Felder Section 5

@@ -351,6 +351,266 @@ SCHWELLEN = (
     },
 )
 
+# Welche Maßnahmengruppe gehört zu welcher Regel? Die Zuordnung steht getrennt
+# von den Schwellen, damit die Tabelle 1 lesbar bleibt und die Maßnahmen an
+# einer Stelle gepflegt werden. Eine Regel darf mehrere Gruppen tragen (z. B.
+# akut toxisches Gas: Abschnitt 8 und Abschnitt 10).
+MASSNAHMEN_JE_REGEL = {
+    'entzfluessig_kat12':    ('entzfluessig',),
+    'entzfluessig_h224':     ('entzfluessig',),
+    'entzfluessig_kat3':     ('entzfluessig',),
+    'entzfeststoff':         ('brandschutz',),
+    'selbstzersetzlich':     ('spezial',),
+    'pyrophor':              ('spezial',),
+    'selbsterhitzung':       ('spezial',),
+    'wasserreaktiv':         ('spezial',),
+    'brandfoerdernd_kat1':   ('oxidierend',),
+    'brandfoerdernd_kat23':  ('oxidierend',),
+    'explosiv_desens':       ('spezial',),
+    'akut_toxisch':          ('akut_toxisch',),
+    'akut_toxisch_gas':      ('akut_toxisch', 'gase'),
+    'cmr_kat1':              ('cmr',),
+    'zielorgantoxisch_kat1': ('cmr',),
+    'entz_gase':             ('gase',),
+    'oxidierende_gase':      ('gase',),
+    'gase_unter_druck':      ('gase',),
+    'aerosole':              ('aerosole',),
+    'brennbar_fluessig_lgk10': ('brandschutz',),
+    'sonstige':              (),
+}
+
+# Maßnahmen zu den drei Stufen. Die Texte sind eine Arbeitshilfe aus der
+# TRGS 510; maßgeblich bleiben Gefährdungsbeurteilung, Sicherheitsdatenblatt
+# und die örtlichen Gegebenheiten. Die Abschnittsangaben ermöglichen das
+# Nachlesen im amtlichen Text; die App prüft die Einhaltung nicht.
+MASSNAHMEN = {
+    'allgemein': {
+        'titel': 'Allgemeine Maßnahmen im Lager',
+        'icon': 'fa-warehouse',
+        'einfuehrung': (
+            'Sobald eine Schwelle überschritten ist, gilt die Lagerung im Lager '
+            'nach TRGS 510 Abschnitt 5. Diese Punkte sind die Grundlage; die '
+            'Gefährdungsbeurteilung ergänzt die örtlichen Maßnahmen.'
+        ),
+        'punkte': (
+            'Zugang nur für befugte, unterwiesene Personen; Zugangsbeschränkung '
+            'und regelmäßige Unterweisung (5.2, 5.4).',
+            'Lagerordnung und maximale Lagermengen je Lagerbereich festlegen; '
+            'Bestände übersichtlich und zugänglich lagern (5.2).',
+            'Lagerabschnitt kennzeichnen; Rauchen, offenes Feuer und offene '
+            'Zündquellen sind verboten (5.2).',
+            'Behälter standsicher lagern, gegen Heraus- und Herabfallen sichern '
+            'und Anfahrschutz vorsehen (5.3).',
+            'Ausreichende Beleuchtung und, soweit erforderlich, Belüftung '
+            'sicherstellen (5.1).',
+            'Notfall-Ausrüstung bereithalten: PSA, Bindemittel, dichte Behälter '
+            'und Reinigungsmittel (5.2).',
+            'Alarmierung, Fluchtwege sowie Flucht- und Rettungsplan '
+            'sicherstellen (5.5).',
+            'PSA, Hygiene- und Erste-Hilfe-Maßnahmen nach Gefährdungsbeurteilung '
+            '(5.6–5.8).',
+            'Behälter und Lagereinrichtungen regelmäßig kontrollieren und das '
+            'Ergebnis dokumentieren (5.9).',
+        ),
+        'quelle': ('TRGS 510 Abschnitt 5 – Zusätzliche Schutzmaßnahmen bei der '
+                   'Lagerung in Lagern'),
+    },
+    'entzfluessig': {
+        'titel': 'Entzündbare Flüssigkeiten',
+        'icon': 'fa-fire-flame-simple',
+        'einfuehrung': (
+            'Zusätzlich zu Abschnitt 5 gelten für entzündbare Flüssigkeiten die '
+            'Anforderungen nach Abschnitt 12.'
+        ),
+        'punkte': (
+            'Lagerraum von anderen Räumen brandschutztechnisch abtrennen; Wände, '
+            'Decken und Türen aus nichtbrennbaren Baustoffen (12.3).',
+            'Rückhaltung für auslaufende Flüssigkeiten: undurchlässig, '
+            'nichtbrennbar, mindestens Rauminhalt des größten Behälters '
+            '(12.3, 12.5).',
+            'Zündquellen vermeiden, Rauchverbot beachten und Explosionsschutz '
+            'nach Abschnitt 12.6 prüfen.',
+            'Zulässige Lagermenge je Lagerraum prüfen; ohne weitere Maßnahmen '
+            'in der Regel bis 100 t (12.2).',
+            'Je nach Menge Brandmelde- oder Feuerlöschanlage nach Abschnitt 12.3 '
+            'und 6.2 vorsehen.',
+            'Löschmittel und Löschwasserrückhaltung mit der Feuerwehr abstimmen '
+            '(6.2).',
+        ),
+        'quelle': 'TRGS 510 Abschnitte 6 und 12',
+    },
+    'brandschutz': {
+        'titel': 'Brandschutz',
+        'icon': 'fa-fire-extinguisher',
+        'einfuehrung': (
+            'Für brennbare Feststoffe und sonstige brandgefährliche Lagergüter '
+            'gelten die besonderen Brandschutzmaßnahmen nach Abschnitt 6.'
+        ),
+        'punkte': (
+            'Brandschutzmaßnahmen mit Feuerwehr und Behörden festlegen (6.2).',
+            'Geeignete Löschmittel und -einrichtungen bereithalten; '
+            'Löschwasserversorgung sicherstellen (6.2).',
+            'Fluchtwege, Ausgänge und Alarmierung nach ASR A2.3 sicherstellen '
+            '(6.2, 5.5).',
+            'Zündquellen vermeiden; für Tätigkeiten mit Wechselwirkungen ein '
+            'Arbeitsfreigabesystem nutzen (6.2).',
+            'Lager mit dem Warnzeichen W021 „Warnung vor feuergefährlichen '
+            'Stoffen“ kennzeichnen (6.2).',
+        ),
+        'quelle': 'TRGS 510 Abschnitt 6 – Besondere Brandschutzmaßnahmen',
+    },
+    'oxidierend': {
+        'titel': 'Oxidierende Stoffe',
+        'icon': 'fa-burst',
+        'einfuehrung': (
+            'Für oxidierende Flüssigkeiten und Feststoffe gelten zusätzlich die '
+            'Anforderungen nach Abschnitt 9.'
+        ),
+        'punkte': (
+            'Keine brennbaren Materialien im selben Lagerabschnitt (auch '
+            'Erläuterung 5 zu Tabelle 12).',
+            'Lagerabschnitt feuerbeständig abtrennen; H271-Stoffe in '
+            'eingeschossigen Lagerbereichen lagern (9.2).',
+            'Keine Fahrzeuge oder Geräte mit Verbrennungsmotor im Lagerraum '
+            'abstellen (9.2).',
+            'Im Freien Mindestabstände einhalten: 10 m bei H271, 5 m bei '
+            'H272 (9.2).',
+            'Löschmittel und Brandschutz mit der Feuerwehr abstimmen.',
+        ),
+        'quelle': ('TRGS 510 Abschnitt 9 – Lagerung oxidierender Flüssigkeiten '
+                   'und Feststoffe'),
+    },
+    'akut_toxisch': {
+        'titel': 'Akut toxische Stoffe',
+        'icon': 'fa-skull-crossbones',
+        'einfuehrung': (
+            'Für akut toxische Stoffe gelten zusätzlich die Anforderungen nach '
+            'Abschnitt 8.'
+        ),
+        'punkte': (
+            'Lagerabschnitt feuerbeständig abtrennen; bei mehr als 1.600 m² '
+            'zusätzlich Brandwände (8.2).',
+            'Automatische Brandmeldeanlage je nach Menge vorsehen (z. B. mehr '
+            'als 20 t je Lagerabschnitt; 8.2).',
+            'Fluchtwege kurz halten; bei Kat. 1/2 möglichst höchstens 20 m (8.2).',
+            'Alarmierungseinrichtungen für Lager ab 800 m² vorsehen (8.2).',
+            'Zugang beschränken, Unterweisung, PSA und Erste Hilfe nach '
+            'Abschnitt 5 sicherstellen.',
+        ),
+        'quelle': ('TRGS 510 Abschnitt 8 – Lagerung akut toxischer '
+                   'Gefahrstoffe'),
+    },
+    'cmr': {
+        'titel': 'CMR- und zielorgantoxische Stoffe',
+        'icon': 'fa-dna',
+        'einfuehrung': (
+            'Für CMR- und zielorgantoxische Stoffe gelten zusätzlich die '
+            'Anforderungen nach Abschnitt 7.'
+        ),
+        'punkte': (
+            'Lagerraum mindestens feuerhemmend von angrenzenden Räumen '
+            'abtrennen (7.2).',
+            'Keine Bodenabläufe, wenn dadurch Personen oder die Umwelt gefährdet '
+            'werden können (7.2).',
+            'Rückhaltung für Flüssigkeiten: undurchlässig, nichtbrennbar, '
+            'mindestens Rauminhalt des größten Behälters (7.3).',
+            'Notfallplan für Feuer, Unfall, Betriebsstörung und Leckage '
+            'aushängen (7.3).',
+            'Zugang beschränken, Unterweisung und Substitutionsprüfung nach '
+            'GefStoffV beachten.',
+        ),
+        'quelle': ('TRGS 510 Abschnitt 7 – Zusätzliche Maßnahmen für spezielle '
+                   'Gefahrstoffe'),
+    },
+    'gase': {
+        'titel': 'Gase unter Druck',
+        'icon': 'fa-gas-pump',
+        'einfuehrung': (
+            'Für Gase unter Druck gelten zusätzlich die Anforderungen nach '
+            'Abschnitt 10.'
+        ),
+        'punkte': (
+            'Druckgasbehälter gegen Umfallen und Herabfallen sichern; Ventile '
+            'mit Schutzeinrichtung schützen (10.2).',
+            'Flüssiggasflaschen stehend lagern; äußere Wärme über 65 °C '
+            'vermeiden (10.2).',
+            'Im Lager nicht umfüllen oder instand setzen; dafür besondere Räume '
+            'bereitstellen (10.2).',
+            'Bei H330-Gasen Gaswarneinrichtung und Atemschutz für Flucht und '
+            'Rettung vorsehen (10.2, 5.6).',
+            'Lagerräume lüften, feuerhemmend abtrennen und mit den vorgesehenen '
+            'Warnzeichen kennzeichnen (10.2, 10.3).',
+        ),
+        'quelle': 'TRGS 510 Abschnitt 10 – Lagerung von Gasen unter Druck',
+    },
+    'aerosole': {
+        'titel': 'Druckgaskartuschen und Aerosole',
+        'icon': 'fa-spray-can',
+        'einfuehrung': (
+            'Für Druckgaskartuschen und Aerosolpackungen gelten zusätzlich die '
+            'Anforderungen nach Abschnitt 11.'
+        ),
+        'punkte': (
+            'Lagerräume nicht in Wohngebäuden; feuerbeständig von anderen '
+            'Räumen abtrennen (11.2).',
+            'Nichtbrennbare Fußböden, ausreichende Lüftung und Explosionsschutz '
+            'sicherstellen (11.2).',
+            'Brandschutzkonzept ab 500 m² Lagerfläche vorsehen (11.2).',
+            'Ohne weitere Maßnahmen höchstens 100 t je Lagerraum; darüber die '
+            'Gefährdungsbeurteilung ergänzen (11.2).',
+            'Angebrochene Kartuschen in Arbeitsräumen nur im Sicherheitsschrank '
+            'lagern (11.2).',
+        ),
+        'quelle': ('TRGS 510 Abschnitt 11 – Lagerung von Druckgaskartuschen und '
+                   'Aerosolpackungen'),
+    },
+    'spezial': {
+        'titel': 'Besondere Gefahrstoffe',
+        'icon': 'fa-triangle-exclamation',
+        'einfuehrung': (
+            'Für selbstzersetzliche, pyrophore, selbsterhitzungsfähige, '
+            'wasserreaktive oder desensibilisierte explosive Stoffe sind '
+            'Sicherheitsdatenblatt und Gefährdungsbeurteilung maßgeblich; '
+            'Abschnitt 7 und ggf. das Sprengstoffrecht sind zu beachten.'
+        ),
+        'punkte': (
+            'Lagerbedingungen nach SDB Abschnitt 7 und 10 prüfen (Temperatur, '
+            'Feuchtigkeit, Inertisierung, Wasserausschluss).',
+            'Von brennbaren, oxidierenden und wasserreaktiven Stoffen getrennt '
+            'halten; Zusammenlagerungstabelle beachten.',
+            'Behälter gegen Beschädigung, Wärme und Feuchtigkeit sichern; '
+            'Bestände regelmäßig kontrollieren.',
+            'Notfallplan und Löschmittel mit der Feuerwehr abstimmen; keine '
+            'ungeeigneten Löschmittel einsetzen.',
+            'Bei explosiven Stoffen zusätzlich die Vorgaben des Sprengstoffrechts '
+            'beachten.',
+        ),
+        'quelle': 'TRGS 510 Abschnitte 6 und 7; Sicherheitsdatenblatt',
+    },
+    'gesamt': {
+        'titel': 'Gesamtmenge im Brandabschnitt',
+        'icon': 'fa-cubes-stacked',
+        'einfuehrung': (
+            'Die Summe aller Kleinmengen im geprüften Lagerabschnitt '
+            'überschreitet 1.500 kg. Die TRGS 510 bezieht die Grenze auf den '
+            'Brandabschnitt; liegen mehrere Lagerabschnitte in einem '
+            'Brandabschnitt, sind sie zusammen zu betrachten. Damit ist die '
+            'Lagerung außerhalb eines Lagers nicht mehr zulässig.'
+        ),
+        'punkte': (
+            'Gesamtbestand im Brandabschnitt reduzieren oder auf mehrere '
+            'Lagerabschnitte verteilen.',
+            'Lagerung im Lager nach Abschnitt 5 einrichten; die allgemeinen '
+            'Maßnahmen gelten.',
+            'Zusätzlich die stoffartspezifischen Maßnahmen nach den Abschnitten '
+            '7–12 prüfen.',
+            'Maximale Lagermengen je Lagerbereich festlegen und dokumentieren.',
+        ),
+        'quelle': 'TRGS 510 Nr. 1 Abs. 8 und Tabelle 1',
+    },
+}
+
+
 def h_codes(h_saetze):
     """H-Satz-Codes aus dem Freitextfeld als Menge ('H225, H319' -> {H225, H319})."""
     if not h_saetze:
@@ -446,6 +706,7 @@ def _befund(regel, treffer):
         'ueberschreitung_kg': summe - kleinmenge,
         'hinweis': regel.get('hinweis'),
         'quelle': regel['quelle'],
+        'massnahmen_gruppen': MASSNAHMEN_JE_REGEL.get(regel['gruppe'], ()),
     }
 
 
@@ -498,6 +759,7 @@ def pruefe_unterbereich(stoffe):
             'hinweis': None,
             'quelle': 'TRGS 510 Nr. 1 Abs. 8 und Tabelle 1 '
                       '(Summe aller Kleinmengen > 1.500 kg je Brandabschnitt)',
+            'massnahmen_gruppen': ('gesamt',),
         })
 
     for befund in befunde:

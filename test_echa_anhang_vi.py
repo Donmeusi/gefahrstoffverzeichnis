@@ -15,6 +15,7 @@ Diese Datei sichert ab, dass
 Mit ausführen:
     ~/.venvs/gsv/bin/python -W ignore::ResourceWarning test_echa_anhang_vi.py
 """
+import datetime
 import json
 import os
 import re
@@ -137,6 +138,35 @@ class TestFehlendeDatei(unittest.TestCase):
         finally:
             echa_anhang_vi.DATEI = original
             echa_anhang_vi._bestand = vorher
+
+
+class TestAktualitaet(unittest.TestCase):
+    """Der Datenstand muss den Geltungsbeginn der ATPs kennen.
+
+    Die JSON-Datei wechselt nicht von selbst; ohne diese Pruefung zeigte die
+    Anwendung nach dem 01.02.2027 stillschweigend weiter ATP22.
+    """
+
+    def test_atp22_ist_im_dezember_2026_aktuell(self):
+        stand = echa_anhang_vi.aktualitaet(datetime.date(2026, 12, 9))
+
+        self.assertEqual(stand['fassung'], 'ATP22')
+        self.assertEqual(stand['neueste_atp'], 'ATP22')
+        self.assertFalse(stand['veraltet'])
+        self.assertEqual(stand['hinweis'], '')
+
+    def test_tag_vor_dem_geltungsbeginn_bleibt_ruhig(self):
+        self.assertFalse(
+            echa_anhang_vi.aktualitaet(datetime.date(2027, 1, 31))['veraltet'])
+
+    def test_ab_dem_1_februar_2027_meldet_die_alte_fassung(self):
+        stand = echa_anhang_vi.aktualitaet(datetime.date(2027, 2, 1))
+
+        self.assertEqual(stand['neueste_atp'], 'ATP23')
+        self.assertTrue(stand['veraltet'])
+        self.assertIn('ATP22', stand['hinweis'])
+        self.assertIn('ATP23', stand['hinweis'])
+        self.assertIn('01.02.2027', stand['hinweis'])
 
 
 if __name__ == '__main__':

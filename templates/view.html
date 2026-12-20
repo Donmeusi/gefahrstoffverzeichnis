@@ -53,12 +53,17 @@
 
 {% if stoff.trgs_warnings %}
 <div class="alert alert-danger alert--stack mb-4">
-    <h4><i class="fa-solid fa-triangle-exclamation"></i> Zusammenlagerungsverbot (TRGS 510)</h4>
+    <h4><i class="fa-solid fa-triangle-exclamation"></i> Zusammenlagerung nach TRGS 510 prüfen</h4>
     <ul>
         {% for warning in stoff.trgs_warnings %}
         <li>{{ warning }}</li>
         {% endfor %}
     </ul>
+    {% if stoff.unterbereich_id %}
+    <p class="text-sm mt-2">
+        <a href="{{ url_for('zusammenlagerung_seite', unterbereich_id=stoff.unterbereich_id) }}">Lagerabschnitt prüfen</a>
+    </p>
+    {% endif %}
 </div>
 {% endif %}
 
